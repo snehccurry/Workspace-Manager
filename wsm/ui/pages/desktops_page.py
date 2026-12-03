@@ -129,6 +129,7 @@ class DesktopsPage(LazyRefresh, QWidget):
             ("move_next", "Move the active window to the next desktop"),
             ("move_prev", "Move it to the previous desktop"),
             ("pin_window", "Pin the active window to every desktop (press again to unpin)"),
+            ("pin_app", "Pin every window of the active app, like a chat app you always want"),
             ("last", "Jump back to the desktop you were just on"),
         ):
             row = QHBoxLayout()

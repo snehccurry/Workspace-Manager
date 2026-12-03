@@ -58,6 +58,10 @@ def test_move_and_pin_actions(ctx: AppContext, dispatcher, backend: FakeBackend)
     assert backend.window_desktop(77) == 2 and ctx.desktops.current() == 2  # prev wraps to the last desktop
     assert d.run("pin_window") and backend.is_window_pinned(77)
     assert notes[-1] == ("Pinned to all desktops", "success")
+    backend.windows[78] = FakeWindow(78, 1, app=backend.windows[77].app)
+    assert d.run("pin_app") and backend.is_app_pinned(78)
+    assert notes[-1] == ("This app's windows are on all desktops", "success")
+    assert d.run("pin_app") and not backend.is_app_pinned(77)
     nobody = ActionDispatcher(ctx, foreground=lambda: None, notify=lambda t, k: notes.append((t, k)))
     assert nobody.run("pin_window") is False
     assert notes[-1][0] == "Click the window you want to pin first"
@@ -95,6 +99,8 @@ def test_desktop_commands(qapp: Any, backend: FakeBackend) -> None:
     assert backend.window_desktop(5) == 1
     assert desktop_command(svc, {"cmd": "move-window", "target": "2"}, foreground=lambda: None)["error"] == "There is no active window to move"
     assert desktop_command(svc, {"cmd": "pin", "hwnd": 5})["message"] == "Pinned the active window to all desktops"
+    assert desktop_command(svc, {"cmd": "pin", "hwnd": 5, "app": True})["message"] == "Pinned the active app to all desktops"
+    assert backend.is_app_pinned(5)
     assert desktop_command(svc, {"cmd": "new", "name": "Chat"})["number"] == 4
     assert desktop_command(svc, {"cmd": "rename", "target": "chat", "name": "Talk"})["message"] == "Renamed desktop 4 to Talk"
     assert desktop_command(svc, {"cmd": "remove", "target": "talk"})["ok"]

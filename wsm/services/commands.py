@@ -68,6 +68,9 @@ def desktop_command(
             hwnd = payload.get("hwnd") or foreground()
             if not hwnd:
                 return {"ok": False, "error": "There is no active window to pin"}
+            if payload.get("app"):
+                pinned = desktops.toggle_app_pin(int(hwnd))
+                return {"ok": True, "message": "Pinned the active app to all desktops" if pinned else "Unpinned the active app"}
             pinned = desktops.toggle_pin(int(hwnd))
             return {"ok": True, "message": "Pinned the active window to all desktops" if pinned else "Unpinned the active window"}
         elif cmd == "new":

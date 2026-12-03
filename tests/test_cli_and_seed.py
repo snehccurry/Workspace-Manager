@@ -40,6 +40,7 @@ def test_parser_reference() -> None:
     ):
         assert parser.parse_args(argv).command == command
     assert parser.parse_args(["move-window", "3", "--follow"]).follow is True
+    assert parser.parse_args(["pin", "--app"]).app is True
     with pytest.raises(SystemExit):
         parser.parse_args(["switch"])
 

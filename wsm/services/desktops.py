@@ -236,6 +236,13 @@ class DesktopService(QObject):
         self.pin_changed.emit(pinned)
         return pinned
 
+    def toggle_app_pin(self, hwnd: int) -> bool:
+        """Pin every window of the app owning *hwnd* on every desktop, or unpin; returns the new state."""
+        backend = self._require()
+        pinned = not backend.is_app_pinned(hwnd)
+        self.set_app_pinned(hwnd, pinned)
+        return pinned
+
     def set_app_pinned(self, hwnd: int, pinned: bool) -> None:
         """Pin (or unpin) every window of the app owning *hwnd*."""
         backend = self._require()

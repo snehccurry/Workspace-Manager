@@ -106,7 +106,8 @@ def test_move_window_and_pin(service: DesktopService, backend: FakeBackend) -> N
     assert service.toggle_pin(42) is True and service.toggle_pin(42) is False
     service.set_app_pinned(42, True)
     assert backend.is_app_pinned(42)
-    assert pins == [True, False, True]
+    assert service.toggle_app_pin(42) is False and not backend.is_app_pinned(42)
+    assert pins == [True, False, True, False]
     with pytest.raises(DesktopError, match="didn't move"):
         service.move_window(999, "1")
 

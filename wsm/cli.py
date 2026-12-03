@@ -6,7 +6,7 @@
     wsm switch 2 | wsm switch code  switch by number or (part of a) name
     wsm next | wsm prev | wsm back
     wsm move-window 3 [--follow]  move the active window (your terminal, when typed by hand)
-    wsm pin                       pin / unpin the active window on all desktops
+    wsm pin [--app]               pin / unpin the active window (or all of its app's) on all desktops
     wsm new [NAME] · wsm rename TARGET NAME · wsm remove TARGET --yes
     wsm macro NAME · wsm workspace NAME · wsm dock     (need the app running)
     wsm stats [--days 7] [--json]
@@ -52,7 +52,8 @@ def build_parser() -> argparse.ArgumentParser:
     m = sub.add_parser("move-window", help="move the active window to a desktop")
     m.add_argument("target")
     m.add_argument("--follow", action="store_true", help="switch to that desktop too")
-    sub.add_parser("pin", help="pin or unpin the active window on all desktops")
+    pn = sub.add_parser("pin", help="pin or unpin the active window on all desktops")
+    pn.add_argument("--app", action="store_true", help="pin every window of the active app instead")
     n = sub.add_parser("new", help="create a desktop")
     n.add_argument("name", nargs="?", default="")
     r = sub.add_parser("rename", help="rename a desktop")
@@ -239,7 +240,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     _app = QCoreApplication.instance() or QCoreApplication([])  # noqa: F841 - sockets need it
     payload: dict[str, Any] = {"cmd": args.command}
-    for key in ("target", "name", "follow"):
+    for key in ("target", "name", "follow", "app"):
         if hasattr(args, key):
             payload[key] = getattr(args, key)
     if args.command in ("move-window", "pin"):

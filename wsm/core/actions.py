@@ -32,6 +32,7 @@ FIXED_ACTIONS: tuple[tuple[str, str], ...] = (
     ("move_next", "Move the active window to the next desktop"),
     ("move_prev", "Move the active window to the previous desktop"),
     ("pin_window", "Pin or unpin the active window on all desktops"),
+    ("pin_app", "Pin or unpin every window of the active app on all desktops"),
     ("dock", "Show or hide the dock at the cursor"),
     ("deck", "Open the macro deck"),
 )
@@ -47,6 +48,7 @@ DEFAULT_BINDINGS: dict[str, str] = {
     "move_next": "Ctrl+Alt+Shift+Right",
     "move_prev": "Ctrl+Alt+Shift+Left",
     "pin_window": "Ctrl+Alt+P",
+    "pin_app": "Ctrl+Alt+Shift+P",
     "dock": "Ctrl+Alt+Space",
     "deck": "Ctrl+Alt+M",
 }
@@ -54,7 +56,7 @@ DEFAULT_BINDINGS: dict[str, str] = {
 #: Sections of the Shortcuts page: (title, action ids).
 ACTION_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Switch desktops", ("next", "prev", "last", *(f"desktop:{n}" for n in range(1, MAX_DESKTOP_SHORTCUTS + 1)))),
-    ("Windows", ("move_next", "move_prev", "pin_window")),
+    ("Windows", ("move_next", "move_prev", "pin_window", "pin_app")),
     ("Dock & macro deck", ("dock", "deck")),
 )
 

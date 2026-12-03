@@ -63,6 +63,8 @@ class ActionDispatcher:
                 return self._move("next" if action == "move_next" else "prev", source)
             elif action == "pin_window":
                 return self._pin()
+            elif action == "pin_app":
+                return self._pin(app=True)
             elif action == "dock":
                 ctx.events.summon_dock.emit(True)
             elif action == "deck":
@@ -101,14 +103,19 @@ class ActionDispatcher:
             self.notify(f"Moved to {self._ctx.desktops.label(index)}", "success")
         return True
 
-    def _pin(self) -> bool:
+    def _pin(self, *, app: bool = False) -> bool:
         hwnd = self._foreground()
         if not hwnd or not win32.is_real_window(hwnd):
             self.notify("Click the window you want to pin first", "info")
             return False
-        pinned = self._ctx.desktops.toggle_pin(hwnd)
-        log.info("%s %s", "Pinned" if pinned else "Unpinned", wsm_log.window_label(win32.window_title(hwnd), win32.window_process_name(hwnd)))
-        self.notify("Pinned to all desktops" if pinned else "Unpinned: only on this desktop now", "success")
+        desktops = self._ctx.desktops
+        pinned = desktops.toggle_app_pin(hwnd) if app else desktops.toggle_pin(hwnd)
+        what = "every window of" if app else ""
+        log.info("%s %s %s", "Pinned" if pinned else "Unpinned", what, wsm_log.window_label(win32.window_title(hwnd), win32.window_process_name(hwnd)))
+        if app:
+            self.notify("This app's windows are on all desktops" if pinned else "Unpinned the app: its windows stay on their own desktops", "success")
+        else:
+            self.notify("Pinned to all desktops" if pinned else "Unpinned: only on this desktop now", "success")
         return True
 
     def run_macro(self, macro_id: int) -> bool:
