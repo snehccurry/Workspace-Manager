@@ -18,7 +18,7 @@ from PySide6.QtCore import QObject, QTimer, Signal
 
 from wsm import log as wsm_log
 from wsm.core.models import Macro
-from wsm.core.steps import describe_step, validate_step
+from wsm.core.steps import describe_step, normalize_url, validate_step
 from wsm.platform import win32
 from wsm.platform.launcher import Launcher, LaunchError
 
@@ -80,7 +80,7 @@ class StepExecutor:
             if kind == "launch":
                 self.launcher.launch(step["path"], step.get("args", "") or "")
             elif kind == "url":
-                self.launcher.open_url(step["url"])
+                self.launcher.open_url(normalize_url(step["url"]))
             elif kind == "folder":
                 self.launcher.open_folder(step["path"])
             elif kind == "command":
