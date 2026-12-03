@@ -54,6 +54,7 @@ wsm = ["assets/*", "assets/**/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 qt_api = "pyside6"
 
 [tool.ruff]
@@ -64,3 +65,6 @@ extend-exclude = ["build", "dist"]
 [tool.ruff.lint]
 select = ["E", "F", "W", "B", "I", "UP"]
 ignore = ["E501", "B008", "B010", "B905"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["wsm", "tools", "conftest"]
