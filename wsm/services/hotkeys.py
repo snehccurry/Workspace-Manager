@@ -101,7 +101,7 @@ class HotkeyService(QObject):
         """Human labels for every bound action."""
         names = self.macro_names()
         out = {a: action_label(a, names) for a, _ in FIXED_ACTIONS}
-        for mid, name in names.items():
+        for mid in names:
             out[f"macro:{mid}"] = action_label(f"macro:{mid}", names)
         return out
 
@@ -199,7 +199,12 @@ class HotkeyService(QObject):
         hid = _TEMP_BASE + len(self._temp) + 1
         while hid in self._temp:
             hid += 1
-        if self._backend.register_hotkey(hid, hotkeys.parse(text)):
+        try:
+            hk = hotkeys.parse(text)
+        except hotkeys.HotkeyError:
+            # Temporary grabs may be a bare key (Esc while the deck is open).
+            hk = hotkeys.Hotkey(frozenset(), hotkeys._canonical_key(text))  # noqa: SLF001
+        if self._backend.register_hotkey(hid, hk):
             self._temp[hid] = callback
             return hid
         return None

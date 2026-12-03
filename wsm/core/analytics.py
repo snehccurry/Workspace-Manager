@@ -146,6 +146,16 @@ def time_per_desktop(spans: Iterable[Span], start: date, end: date) -> list[tupl
     return sorted(((k, v) for k, v in totals.items() if v >= 1), key=lambda kv: (-kv[1], kv[0]))
 
 
+def time_per_desktop_index(spans: Iterable[Span], start: date, end: date) -> list[tuple[int, float]]:
+    """``[(0-based desktop index, seconds)]`` within the range, by index."""
+    totals: dict[int, float] = {}
+    for span in spans:
+        for d, secs in split_by_day(span).items():
+            if _in(d, start, end):
+                totals[span.desktop_index] = totals.get(span.desktop_index, 0.0) + secs
+    return sorted(totals.items())
+
+
 def switches_by_source(switches: Iterable[SwitchEvent], start: date, end: date) -> list[tuple[str, int]]:
     """``[(source, count)]`` within the range, most first."""
     c = Counter(ev.source for ev in switches if _in(ev.at.date(), start, end))

@@ -21,6 +21,7 @@ __all__ = [
     "type_text",
     "idle_seconds",
     "layout_has_altgr",
+    "mouse_button_down",
     "cursor_pos",
 ]
 
@@ -251,3 +252,14 @@ def cursor_pos() -> tuple[int, int] | None:
     except OSError:
         return None
     return None
+
+
+def mouse_button_down() -> bool:
+    """True while the left or right mouse button is held anywhere on screen (read-only poll)."""
+    if not _WIN:
+        return False
+    try:
+        user32 = _user32()
+        return bool(user32.GetAsyncKeyState(0x01) & 0x8000 or user32.GetAsyncKeyState(0x02) & 0x8000)
+    except OSError:
+        return False

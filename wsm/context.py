@@ -75,6 +75,7 @@ class AppContext:
     tray: Any = None
     dock: Any = None
     deck: Any = None
+    hud: Any = None
     tracker: UsageTracker | None = None
     hotkeys: HotkeyService | None = None
     macros: MacroRunner | None = None

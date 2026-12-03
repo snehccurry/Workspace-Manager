@@ -176,7 +176,7 @@ def decode_buttons(flags: int, button: str, ctrl_down: bool) -> bool:
 
 
 class _Filter(QAbstractNativeEventFilter):
-    def __init__(self, owner: "WinInput") -> None:
+    def __init__(self, owner: WinInput) -> None:
         super().__init__()
         self._owner = owner
 

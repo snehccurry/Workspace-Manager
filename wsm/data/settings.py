@@ -68,6 +68,7 @@ class Settings:
     dock_collapsed: bool = False
     wrap_around: bool = True
     move_follows: bool = True
+    switch_hud: bool = True
     # input
     hotkeys_enabled: bool = True
     hotkeys: dict[str, str] = field(default_factory=lambda: dict(DEFAULT_BINDINGS))
@@ -161,6 +162,7 @@ VALIDATORS: dict[str, Callable[[Any], bool]] = {
     "dock_collapsed": _is_bool,
     "wrap_around": _is_bool,
     "move_follows": _is_bool,
+    "switch_hud": _is_bool,
     "hotkeys_enabled": _is_bool,
     "hotkeys": _hotkey_map,
     "mouse_button": _choice(MOUSE_BUTTONS),
