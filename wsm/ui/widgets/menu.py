@@ -41,7 +41,12 @@ def round_window_corners(widget: QWidget, small: bool = False) -> bool:
 
         dwmwa_window_corner_preference = 33
         pref = ctypes.c_int(3 if small else 2)  # DWMWCP_ROUNDSMALL / DWMWCP_ROUND
-        hwnd = ctypes.c_void_p(int(widget.winId()))
+        from wsm.platform.windows import native_hwnd
+
+        native = native_hwnd(widget)
+        if native is None:
+            return False
+        hwnd = ctypes.c_void_p(native)
         res = ctypes.windll.dwmapi.DwmSetWindowAttribute(  # type: ignore[attr-defined]
             hwnd, ctypes.c_uint(dwmwa_window_corner_preference), ctypes.byref(pref), ctypes.sizeof(pref)
         )

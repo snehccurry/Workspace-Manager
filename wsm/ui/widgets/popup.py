@@ -89,9 +89,14 @@ def reassert_topmost(widget: QWidget) -> None:
     try:
         import ctypes
 
+        from wsm.platform.windows import native_hwnd
+
+        hwnd = native_hwnd(widget)
+        if hwnd is None:
+            return
         swp_nosize, swp_nomove, swp_noactivate = 0x0001, 0x0002, 0x0010
         ctypes.windll.user32.SetWindowPos(  # type: ignore[attr-defined]
-            ctypes.c_void_p(int(widget.winId())),
+            ctypes.c_void_p(hwnd),
             ctypes.c_void_p(-1),  # HWND_TOPMOST
             0,
             0,

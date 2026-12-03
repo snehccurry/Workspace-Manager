@@ -24,6 +24,7 @@ __all__ = [
     "set_dark_title_bar",
     "bring_to_front",
     "reassert_topmost",
+    "native_hwnd",
     "flash",
     "allow_set_foreground",
     "client_animations_enabled",
@@ -80,11 +81,24 @@ def colorref(color: Any) -> int:
     return (b << 16) | (g << 8) | r
 
 
-def _hwnd(widget: QWidget) -> int | None:
+def native_hwnd(widget: QWidget) -> int | None:
+    """The real Win32 handle of *widget*'s window, or None.
+
+    None unless Qt runs on its native Windows platform plugin: under ``offscreen`` (tests,
+    screenshots) ``winId()`` is just a counter that may equal some other program's HWND, and
+    calling SetWindowPos / DWM on it would change that program's window.
+    """
     try:
+        from PySide6.QtGui import QGuiApplication
+
+        if QGuiApplication.platformName() != "windows":
+            return None
         return int(widget.winId())
     except Exception:  # noqa: BLE001 - widget may be deleted or not native yet
         return None
+
+
+_hwnd = native_hwnd
 
 
 def _dwm_set_int(hwnd: int, attribute: int, value: int) -> bool:

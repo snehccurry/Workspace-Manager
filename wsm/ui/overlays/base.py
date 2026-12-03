@@ -138,11 +138,10 @@ class OverlayWindow(QWidget):
     def _pin_everywhere(self) -> None:
         if self._pin is None:
             return
-        try:
-            hwnd = int(self.winId())
-        except (RuntimeError, TypeError, ValueError):
-            return
-        if hwnd == self._pinned_hwnd:
+        from wsm.platform.windows import native_hwnd
+
+        hwnd = native_hwnd(self)
+        if hwnd is None or hwnd == self._pinned_hwnd:
             return
         try:
             if self._pin(hwnd):
