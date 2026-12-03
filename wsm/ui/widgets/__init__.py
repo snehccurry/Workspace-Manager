@@ -47,9 +47,7 @@ from wsm.ui.widgets.labels import (
 from wsm.ui.widgets.list_row import ListRow
 from wsm.ui.widgets.menu import Menu, is_windows_11, round_window_corners
 from wsm.ui.widgets.page import PageHeader, PageScroll
-from wsm.ui.widgets.popover import Popover
 from wsm.ui.widgets.popup import PRIORITIES, FloatingPanel, PopupStack, compute_layout, paint_shadow
-from wsm.ui.widgets.progress_ring import ProgressRing
 from wsm.ui.widgets.select import Select
 from wsm.ui.widgets.settings_row import Divider, SettingsGroup, SettingsRow
 from wsm.ui.widgets.sheet import ConfirmSheet, SheetContent, SheetHost
@@ -89,9 +87,7 @@ __all__ = [
     "Micro",
     "PageHeader",
     "PageScroll",
-    "Popover",
     "PopupStack",
-    "ProgressRing",
     "SectionHeader",
     "SegmentedControl",
     "Select",
