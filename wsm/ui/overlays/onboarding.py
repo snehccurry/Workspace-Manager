@@ -40,6 +40,11 @@ _FEATURES = (
 )
 
 
+def _wrapped(label: Caption) -> Caption:
+    label.setWordWrap(True)
+    return label
+
+
 def _feature(icon: str, title: str, text: str, parent: QWidget) -> QWidget:
     w = QWidget(parent)
     lay = QHBoxLayout(w)
@@ -96,7 +101,7 @@ class OnboardingSheet(SheetContent):
         title = Label("Welcome to Workspace Manager", "h2", page)
         title.setFont(fonts.font(20, 600))
         lay.addWidget(title)
-        lay.addWidget(Caption("Your Windows virtual desktops, one click or one key away.", page))
+        lay.addWidget(_wrapped(Caption("Your Windows virtual desktops, one click or one key away.", page)))
         if self._ctx.flags.get("migrated"):
             lay.addWidget(InlineBanner("success", "Your settings from Workspace Manager 1.x were carried over.", icon="check_circle", parent=page))
         lay.addSpacing(4)
@@ -114,10 +119,12 @@ class OnboardingSheet(SheetContent):
         title.setFont(fonts.font(20, 600))
         lay.addWidget(title)
         lay.addWidget(
-            Caption(
-                "“Desktop 2” is easy to forget. Names like Code, Browser or Music show in the dock "
-                "and the tray, and the command line finds desktops by name (wsm switch music).",
-                page,
+            _wrapped(
+                Caption(
+                    "“Desktop 2” is easy to forget. Names like Code, Browser or Music show in the dock "
+                    "and the tray, and the command line finds desktops by name (wsm switch music).",
+                    page,
+                )
             )
         )
         self.name_fields: list[tuple[int, TextField]] = []
@@ -136,7 +143,7 @@ class OnboardingSheet(SheetContent):
                 lay.addLayout(row)
                 self.name_fields.append((info.index, field))
             if d.count() > 9:
-                lay.addWidget(Caption(f"Rename the other {d.count() - 9} on the Desktops page.", page))
+                lay.addWidget(_wrapped(Caption(f"Rename the other {d.count() - 9} on the Desktops page.", page)))
         lay.addStretch(1)
         return page
 
@@ -148,7 +155,7 @@ class OnboardingSheet(SheetContent):
         title = Label("Shortcuts to remember", "h2", page)
         title.setFont(fonts.font(20, 600))
         lay.addWidget(title)
-        lay.addWidget(Caption("They work in every app. Change any of them on the Shortcuts page.", page))
+        lay.addWidget(_wrapped(Caption("They work in every app. Change any of them on the Shortcuts page.", page)))
         binds = self._ctx.hotkeys.bindings() if self._ctx.hotkeys is not None else dict(self._ctx.settings.hotkeys)
         rows = (
             ("Go to desktop 1, 2, 3…", " / ".join(t for t in (binds.get("desktop:1", ""), binds.get("desktop:2", "")) if t) + (" …" if binds.get("desktop:1") else "")),

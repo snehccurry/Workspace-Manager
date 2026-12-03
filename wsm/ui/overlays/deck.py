@@ -9,6 +9,7 @@ it too.
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 from PySide6.QtCore import QPoint, QRect, Qt, QTimer
@@ -55,6 +56,8 @@ class MacroDeckWindow(OverlayWindow):
         self._ctx = ctx
         self._esc_id: int | None = None
         self._armed = False
+        #: Is a mouse button held right now? (read-only; replaced by a stub in fake mode)
+        self.mouse_probe: Callable[[], bool] = win32.mouse_button_down
         self.setAccessibleName("Macro deck")
 
         lay = QVBoxLayout(self)
@@ -62,7 +65,7 @@ class MacroDeckWindow(OverlayWindow):
         lay.setSpacing(14)
         head = QHBoxLayout()
         head.setSpacing(10)
-        title = Label("Macro deck", "h3", self)
+        title = Label("Macro deck", "h2", self)
         title.setFont(fonts.font(15, 600))
         head.addWidget(title)
         head.addStretch(1)
@@ -84,7 +87,7 @@ class MacroDeckWindow(OverlayWindow):
         el = QVBoxLayout(self.empty)
         el.setContentsMargins(24, 12, 24, 12)
         el.setSpacing(10)
-        el.addWidget(Label("No macros yet", "h3", self.empty), 0, Qt.AlignmentFlag.AlignHCenter)
+        el.addWidget(Label("No macros yet", "h2", self.empty), 0, Qt.AlignmentFlag.AlignHCenter)
         el.addWidget(Caption("A macro chains steps: open apps and sites, press keys, switch desktops, change the OBS scene.", self.empty), 0, Qt.AlignmentFlag.AlignHCenter)
         make = Button("Create a macro", "primary", "plus", parent=self.empty)
         make.setFocusPolicy(Qt.FocusPolicy.NoFocus)
@@ -144,7 +147,7 @@ class MacroDeckWindow(OverlayWindow):
         self.esc.setVisible(self._esc_id is not None or hotkeys is None)
         self.hint.setVisible(self.esc.isVisible())
         # Ignore the click that may still be held from opening it (tray, dock).
-        self._armed = not win32.mouse_button_down()
+        self._armed = not self.mouse_probe()
         self._outside.start()
 
     def dismiss(self) -> None:
@@ -163,7 +166,7 @@ class MacroDeckWindow(OverlayWindow):
         super().hideEvent(event)
 
     def _check_outside(self) -> None:
-        down = win32.mouse_button_down()
+        down = self.mouse_probe()
         if not down:
             self._armed = True
             return

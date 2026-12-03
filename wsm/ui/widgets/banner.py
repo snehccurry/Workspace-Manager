@@ -140,10 +140,11 @@ class InlineBanner(QWidget):
         """Replace the inline actions."""
         for b in self._action_buttons:
             self._actions_box.removeWidget(b)
+            b.hide()
             b.deleteLater()
         self._action_buttons = []
         for i, (label, cb) in enumerate(actions):
-            btn = LinkButton(label, self, tone="accent" if i == 0 else "muted", weight=600)
+            btn = LinkButton(label, self._actions, tone="accent" if i == 0 else "muted", weight=600)
             btn.clicked.connect(lambda _c=False, lab=label, fn=cb: self._run(lab, fn))
             self._actions_box.addWidget(btn)
             self._action_buttons.append(btn)

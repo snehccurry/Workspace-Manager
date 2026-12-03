@@ -149,7 +149,7 @@ class SettingsPage(LazyRefresh, QWidget):
         al.setContentsMargins(0, 0, 0, 0)
         al.setSpacing(8)
         al.addWidget(self.obs_host)
-        al.addWidget(Label(":", "muted"))
+        al.addWidget(Label(":", "caption"))
         al.addWidget(self.obs_port)
         self.obs_addr_row = g.add("Server", "Usually this computer (127.0.0.1), port 4455.", addr)
         self.obs_password = TextField("Password", parent=None, height=36)
@@ -166,11 +166,11 @@ class SettingsPage(LazyRefresh, QWidget):
         pl.addWidget(self.obs_password)
         pw_desc = "Shown in OBS under Show Connect Info. Saved encrypted for your Windows account."
         self.obs_pw_row = g.add("Password", pw_desc, pw_box)
-        self.scene_group = SettingsGroup("", None)
-        self.scene_rows: list[tuple[int, Select]] = []
-        g.add_widget(self.scene_group)
         self.obs_group = g
         lay.addWidget(g)
+        self.scene_group = SettingsGroup("Scene for each desktop", "Going to a desktop switches OBS to its scene, however you get there.")
+        self.scene_rows: list[tuple[int, Select]] = []
+        lay.addWidget(self.scene_group)
         obs = self._ctx.obs
         if obs is not None:
             obs.status_changed.connect(lambda *_a: self._sync_obs_status())
@@ -267,7 +267,7 @@ class SettingsPage(LazyRefresh, QWidget):
         ctx = self._ctx
         self._refresh_autostart()
         per = ctx.settings.seconds_saved_per_action
-        self.saved_row.set_description(saved_assumption_text(per))
+        self.saved_row.set_description(saved_assumption_text(per, settings_hint=False))
         self._sync_obs_status()
         enabled = ctx.settings.obs_enabled
         for row in (self.obs_status_row, self.obs_addr_row, self.obs_pw_row, self.scene_group):
@@ -344,7 +344,6 @@ class SettingsPage(LazyRefresh, QWidget):
         mapping = dict(ctx.settings.obs_scene_map)
         if not ctx.desktops.available:
             return
-        g.set_title("")
         for info in ctx.desktops.desktops():
             current = mapping.get(str(info.number), "")
             options = [(_NO_SCENE, "Don't change the scene")] + [(s, s) for s in scenes]

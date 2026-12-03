@@ -209,10 +209,10 @@ class InsightsPage(LazyRefresh, QWidget):
         self.stat_time.set_delta(an.relative_delta(cur.tracked_seconds, prev.tracked_seconds), label)
         self.stat_saved.set_number(cur.saved_seconds, fmt_duration)
         self.stat_saved.set_delta(an.relative_delta(cur.saved_seconds, prev.saved_seconds), label)
-        self.stat_saved.set_hint(f"{cur.saved_seconds / max(1, per):,.0f} actions × {per} s" if per else "Set to 0 s per action")
+        self.stat_saved.setToolTip(f"{cur.saved_seconds / max(1, per):,.0f} actions × {per} s" if per else "Set to 0 s per action")
         self.stat_streak.set_number(current, lambda v: f"{int(v)} day{'s' if int(v) != 1 else ''}")
         self.stat_streak.set_delta(None, f"Best: {best} day{'s' if best != 1 else ''}")
-        self.assumption.setText(an.saved_assumption_text(per))
+        self.assumption.setText(an.saved_assumption_text(per, settings_hint=False))
 
         dates = an.date_range(start, end)
         times = an.daily_time(spans, start, end)

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
 from wsm.core.actions import ACTION_GROUPS, DEFAULT_BINDINGS, macro_id_of
@@ -78,8 +79,9 @@ class ShortcutsPage(LazyRefresh, QWidget):
         ob = QHBoxLayout(on_box)
         ob.setContentsMargins(0, 0, 0, 0)
         ob.setSpacing(8)
-        ob.addWidget(Label("On", "body"))
-        ob.addWidget(self.enabled)
+        ob.addWidget(Label("On", "body"), 0, Qt.AlignmentFlag.AlignVCenter)
+        ob.addWidget(self.enabled, 0, Qt.AlignmentFlag.AlignVCenter)
+        on_box.setFixedHeight(reset_all.sizeHint().height())
         self.header = PageHeader(
             "Shortcuts",
             [reset_all, on_box],

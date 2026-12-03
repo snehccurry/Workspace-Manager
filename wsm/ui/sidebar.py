@@ -34,7 +34,7 @@ __all__ = [
 
 log = logging.getLogger(__name__)
 
-EXPANDED_WIDTH = 216
+EXPANDED_WIDTH = 224
 COLLAPSED_WIDTH = 64
 #: Window width below which the sidebar collapses to the icon rail.
 COLLAPSE_BELOW = 1000

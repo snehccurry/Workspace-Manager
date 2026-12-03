@@ -7,7 +7,7 @@ import logging
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QSizePolicy, QVBoxLayout, QWidget
 
 from wsm.core import analytics
 from wsm.core.timefmt import fmt_duration
@@ -41,6 +41,8 @@ class _DesktopRow(ListRow):
         top.setSpacing(8)
         self.name_label = ElidedLabel(label, "label", self)
         self.name_label.setTextFormat(Qt.TextFormat.PlainText)
+        # As wide as the name (it elides only when the row is too narrow), badges right after it.
+        self.name_label.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
         top.addWidget(self.name_label, 0)
         if current:
             top.addWidget(Badge("Current", "accent", self))

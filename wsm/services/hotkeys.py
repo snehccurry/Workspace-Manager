@@ -111,7 +111,12 @@ class HotkeyService(QObject):
 
     def status(self, action: str) -> tuple[str, str]:
         """``(status key, message)`` for *action*."""
-        return self._status.get(action, ("unbound", STATUS_TEXT["unbound"]))
+        known = self._status.get(action)
+        if known is not None:
+            return known
+        if self.bindings().get(action):
+            return ("off", "")  # bound, not registered (yet)
+        return ("unbound", STATUS_TEXT["unbound"])
 
     def statuses(self) -> dict[str, tuple[str, str]]:
         """Every known status."""

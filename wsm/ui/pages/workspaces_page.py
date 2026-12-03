@@ -42,7 +42,7 @@ class _WorkspaceCard(Card):
         head.addWidget(IconTile(ws.icon, "accent", self, size=40))
         col = QVBoxLayout()
         col.setSpacing(2)
-        title = ElidedLabel(ws.name, "h3", self)
+        title = ElidedLabel(ws.name, "h2", self)
         col.addWidget(title)
         col.addWidget(Caption(workspace_summary(ws), self))
         head.addLayout(col, 1)
@@ -128,15 +128,14 @@ class WorkspacesPage(LazyRefresh, QWidget):
         lay.addWidget(tpl)
         how = Card(padding=20)
         how.body.addWidget(Micro("How launching works", how))
-        how.body.addWidget(
-            Label(
-                "Windows opens new windows on the desktop you're looking at, so Workspace Manager "
-                "switches to each desktop in turn, opens its items, waits for them to appear and "
-                "moves on. You'll see the desktops flick by; wait until it says the workspace is ready.",
-                "muted",
-                how,
-            )
+        how_text = Caption(
+            "Windows opens new windows on the desktop you're looking at, so Workspace Manager "
+            "switches to each desktop in turn, opens its items, waits for them to appear and "
+            "moves on. You'll see the desktops flick by; wait until it says the workspace is ready.",
+            how,
         )
+        how_text.setWordWrap(True)
+        how.body.addWidget(how_text)
         lay.addWidget(how)
         for w in how.findChildren(Label):
             w.setWordWrap(True)

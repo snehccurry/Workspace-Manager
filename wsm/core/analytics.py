@@ -195,13 +195,13 @@ def time_saved(
     return assisted_actions(switches, actions, start, end) * max(0.0, float(seconds_per_action))
 
 
-def saved_assumption_text(seconds_per_action: float) -> str:
+def saved_assumption_text(seconds_per_action: float, *, settings_hint: bool = True) -> str:
     """The sentence shown next to every time-saved number."""
     s = f"{seconds_per_action:g} second" + ("" if seconds_per_action == 1 else "s")
     return (
         f"An estimate: each switch made with Workspace Manager and each step a macro or workspace "
         f"runs counts as {s} saved, compared with doing it by hand. Switches made with Windows' "
-        f"own shortcuts don't count. Change the assumption in Settings."
+        f"own shortcuts don't count." + (" Change the assumption in Settings." if settings_hint else "")
     )
 
 

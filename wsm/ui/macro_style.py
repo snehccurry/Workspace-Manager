@@ -8,7 +8,7 @@ from PySide6.QtGui import QColor, QFontMetrics, QPainter
 from wsm.ui import fonts, icons, theme
 from wsm.ui.widgets._common import fill_rounded
 
-__all__ = ["KEY_COLORS", "KEY_ICONS", "key_color", "paint_key", "paint_empty_key"]
+__all__ = ["KEY_COLORS", "KEY_ICONS", "key_color", "key_label_lines", "paint_key", "paint_empty_key"]
 
 #: name → (dark scheme, light scheme). "accent" follows the app accent.
 KEY_COLORS: dict[str, tuple[str, str]] = {
@@ -40,6 +40,21 @@ def key_color(name: str, palette: theme.Palette | None = None) -> QColor:
     return QColor(pair[0] if pal.is_dark else pair[1])
 
 
+def key_label_lines(name: str, fm: QFontMetrics, width: int) -> list[str]:
+    """*name* on one line, or wrapped at a space onto two (the second elided if still too long)."""
+    name = " ".join(name.split())
+    if fm.horizontalAdvance(name) <= width or " " not in name:
+        return [fm.elidedText(name, Qt.TextElideMode.ElideRight, width)]
+    words = name.split(" ")
+    first = words[0]
+    i = 1
+    while i < len(words) and fm.horizontalAdvance(f"{first} {words[i]}") <= width:
+        first = f"{first} {words[i]}"
+        i += 1
+    rest = " ".join(words[i:])
+    return [fm.elidedText(first, Qt.TextElideMode.ElideRight, width), fm.elidedText(rest, Qt.TextElideMode.ElideRight, width)]
+
+
 def paint_key(
     p: QPainter,
     rect: QRectF,
@@ -59,16 +74,21 @@ def paint_key(
     border = theme.with_alpha(c, 0.55 + 0.35 * hover) if running or hover else QColor(pal.border)
     fill_rounded(p, rect, 14.0, bg, border, 2.0 if running else 1.0)
     glyph = 30 if rect.height() >= 84 else 24
-    label_h = 18
+    f = fonts.font(12, 600)
+    fm = QFontMetrics(f)
+    lines = key_label_lines(name, fm, int(rect.width() - 14))
+    line_h = fm.height()
+    label_h = line_h * len(lines)
     total = glyph + 8 + label_h
     top = rect.center().y() - total / 2
     pm = icons.pixmap(icon if icons.has(icon) else "bolt", glyph, c, p.device().devicePixelRatioF() if p.device() else 1.0)
     p.drawPixmap(int(rect.center().x() - glyph / 2), int(top), pm)
-    f = fonts.font(12, 600)
     p.setFont(f)
     p.setPen(QColor(pal.text))
-    text = QFontMetrics(f).elidedText(name, Qt.TextElideMode.ElideRight, int(rect.width() - 14))
-    p.drawText(QRectF(rect.left() + 7, top + glyph + 8, rect.width() - 14, label_h), int(Qt.AlignmentFlag.AlignCenter), text)
+    y = top + glyph + 8
+    for line in lines:
+        p.drawText(QRectF(rect.left() + 7, y, rect.width() - 14, line_h), int(Qt.AlignmentFlag.AlignCenter), line)
+        y += line_h
     if badge:
         bf = fonts.font(10, 700, tabular=True)
         p.setFont(bf)

@@ -306,6 +306,8 @@ def start_services(ctx: AppContext, *, start_timers: bool = True) -> None:
 
     ctx.dock = DockWindow(ctx)
     ctx.deck = MacroDeckWindow(ctx)
+    if fake:
+        ctx.deck.mouse_probe = lambda: False
     backend = ctx.desktops.backend
     ctx.hud = SwitchHud((lambda hwnd: backend.set_window_pinned(hwnd, True)) if backend is not None else None)
 

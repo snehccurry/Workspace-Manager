@@ -191,6 +191,16 @@ def _basename(path: str) -> str:
     return p or path
 
 
+_RELATIVE = {"next": "the next desktop", "prev": "the previous desktop", "previous": "the previous desktop", "last": "the last desktop"}
+
+
+def _desktop_phrase(verb: str, target: object) -> str:
+    """"Switch to desktop 2" / "Switch to the last desktop"."""
+    text = str(target).strip()
+    rel = _RELATIVE.get(text.lower())
+    return f"{verb} {rel}" if rel else f"{verb} desktop {text}"
+
+
 def describe_step(step: dict[str, Any]) -> str:
     """One line for lists: ``"Open github.com"``, ``"Press Ctrl+Shift+T"``, ``"Wait 0.5 s"``."""
     kind = step.get("type")
@@ -213,10 +223,10 @@ def describe_step(step: dict[str, Any]) -> str:
     if kind == "text":
         return _short(f"Type “{step.get('text', '')}”")
     if kind == "switch":
-        return _short(f"Switch to desktop {step.get('target', '')}")
+        return _short(_desktop_phrase("Switch to", step.get("target", "")))
     if kind == "move_window":
         follow = " and follow" if step.get("follow", True) else ""
-        return _short(f"Move window to desktop {step.get('target', '')}{follow}")
+        return _short(_desktop_phrase("Move window to", step.get("target", "")) + follow)
     if kind == "obs_scene":
         return _short(f"OBS scene “{step.get('scene', '')}”")
     if kind == "workspace":

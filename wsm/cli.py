@@ -194,15 +194,15 @@ def _stats(args: argparse.Namespace) -> int:
     if desk:
         print("\n  Time per desktop")
         for name, secs in desk[:8]:
-            print(f"    {name[:28]:<28} {fmt_duration(secs):>8}")
+            print(f"    {name[:36]:<36} {fmt_duration(secs):>8}")
     if sources:
         print("\n  How you switched")
         for src, n in sources:
-            print(f"    {SOURCE_LABELS.get(src, src)[:28]:<28} {n:>8,}")
+            print(f"    {SOURCE_LABELS.get(src, src)[:36]:<36} {n:>8,}")
     if macros:
         print("\n  Top macros")
         for name, n in macros:
-            print(f"    {name[:28]:<28} {n:>8,}")
+            print(f"    {name[:36]:<36} {n:>8,}")
     return EXIT_OK
 
 
