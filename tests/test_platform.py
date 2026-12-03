@@ -7,6 +7,7 @@ virtual desktops aren't available (CI runners, other systems).
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -63,7 +64,8 @@ def test_bundled_dll_is_present() -> None:
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows only")
-def test_real_dll_read_only(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.skipif(bool(os.environ.get("CI")), reason="CI runners have no interactive desktop session")
+def test_real_dll_read_only() -> None:
     """Load the bundled DLL and read the desktops — no switching, creating or renaming."""
     from wsm.platform.desktops import VdaBackend
 
