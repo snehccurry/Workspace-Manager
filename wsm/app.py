@@ -56,7 +56,9 @@ HUD_SOURCES = frozenset({"hotkey", "mouse", "cli", "tray"})
 
 
 def parse_args(argv: Sequence[str]) -> argparse.Namespace:
-    """``--minimized`` / ``--autostart`` start in the tray; unknown (Qt) args are ignored."""
+    """``--minimized`` / ``--autostart`` start in the tray; unknown (Qt) args are ignored.
+
+    ``--self-test [REPORT]`` (handled in :func:`main`) runs :mod:`wsm.selftest` instead."""
     parser = argparse.ArgumentParser(prog="workspace-manager", add_help=True)
     parser.add_argument("--autostart", action="store_true", help="launched at sign-in: start in the tray")
     parser.add_argument("--minimized", action="store_true", help="start in the tray")
@@ -412,6 +414,11 @@ def _error_reporter(holder: list[AppContext]) -> Any:
 def main(argv: Sequence[str] | None = None) -> int:
     """Run Workspace Manager; returns the exit code."""
     argv_list = list(sys.argv if argv is None else argv) or ["workspace-manager"]
+    if "--self-test" in argv_list[1:]:
+        from wsm.selftest import run_self_test
+
+        rest = argv_list[argv_list.index("--self-test") + 1 :]
+        return run_self_test(rest[:1])
     args = parse_args(argv_list[1:])
     win_platform.set_app_user_model_id(APP_ID)
 

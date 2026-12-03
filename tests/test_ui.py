@@ -280,3 +280,14 @@ def test_theme_and_accent_switching(ctx: AppContext) -> None:
     from wsm.ui import animations
 
     assert animations.motion_enabled() is False
+
+
+def test_self_test_passes(qapp: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from wsm.selftest import _ENV, run_self_test
+
+    for key in (*_ENV, "WSM_DATA_DIR"):  # restored after the test
+        monkeypatch.setenv(key, __import__("os").environ.get(key, ""))
+    report = tmp_path / "report.txt"
+    assert run_self_test([str(report)]) == 0, report.read_text(encoding="utf-8")
+    text = report.read_text(encoding="utf-8")
+    assert text.rstrip().endswith("PASSED") and "ok    page insights" in text
