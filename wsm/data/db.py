@@ -92,16 +92,20 @@ MIGRATIONS: dict[int, list[str]] = {1: _V1}
 def connect(path: Path | str) -> sqlite3.Connection:
     """Open *path* with the app's pragmas (autocommit; use explicit BEGIN for transactions)."""
     conn = sqlite3.connect(str(path), isolation_level=None, timeout=3.0, check_same_thread=False)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA busy_timeout=3000")
     try:
-        mode = conn.execute("PRAGMA journal_mode=WAL").fetchone()[0]
-        if str(mode).lower() != "wal":
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA busy_timeout=3000")
+        try:
+            mode = conn.execute("PRAGMA journal_mode=WAL").fetchone()[0]
+            if str(mode).lower() != "wal":
+                conn.execute("PRAGMA journal_mode=DELETE")
+        except sqlite3.OperationalError:
             conn.execute("PRAGMA journal_mode=DELETE")
-    except sqlite3.DatabaseError:
-        conn.execute("PRAGMA journal_mode=DELETE")
-    conn.execute("PRAGMA synchronous=NORMAL")
-    conn.execute("PRAGMA foreign_keys=ON")
+        conn.execute("PRAGMA synchronous=NORMAL")
+        conn.execute("PRAGMA foreign_keys=ON")
+    except BaseException:
+        conn.close()  # a damaged file must not stay open (Windows could not move it aside)
+        raise
     return conn
 
 
