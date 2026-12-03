@@ -47,10 +47,14 @@ class Repository:
         self.clock: Clock = clock or SystemClock()
         self.conn, self.recovered_from = open_database(self.path)
         self._depth = 0
+        self.closed = False
 
     # ------------------------------------------------------------------ plumbing
     def close(self) -> None:
-        """Checkpoint the WAL and close."""
+        """Checkpoint the WAL and close (idempotent)."""
+        if self.closed:
+            return
+        self.closed = True
         try:
             self.conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
         except sqlite3.DatabaseError:
