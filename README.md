@@ -496,7 +496,7 @@ shared `_internal\` folder. CI builds the same zip on every push and publishes i
 
 ```powershell
 pip install -r requirements-dev.txt
-python -m pytest -q                          # 224 tests, offscreen, on an in-memory desktop backend
+python -m pytest -q                          # 283 tests, offscreen, on an in-memory desktop backend
 ruff check wsm tools tests
 python -m wsm --self-test                    # headless check of every page and overlay
 python tools/seed_demo.py --data-dir %TEMP%\wsm-demo
