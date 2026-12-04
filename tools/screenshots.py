@@ -12,7 +12,7 @@ OBS connection is touched::
     python tools/screenshots.py --only hero,dock
     python tools/screenshots.py --list
 
-Floating windows (dock, macro deck, HUD) are composited on a neutral desktop-like backdrop. Output
+Floating windows (dock, quick panel, macro deck, HUD) are composited on a neutral desktop-like backdrop. Output
 is deterministic: fixed clock and seed, animations off, no text cursor blink.
 """
 
@@ -57,6 +57,9 @@ SHOTS: tuple[tuple[str, str, str], ...] = (
     ("desktops", "light", "desktops-light.png"),
     ("dock", "dark", "dock-dark.png"),
     ("dock", "light", "dock-light.png"),
+    ("panel", "dark", "quick-panel-dark.png"),
+    ("panel", "light", "quick-panel-light.png"),
+    ("panel_tabs", "dark", "quick-panel-tabs-dark.png"),
     ("deck", "dark", "macro-deck-dark.png"),
     ("macros", "dark", "macros-dark.png"),
     ("macro_editor", "dark", "macro-editor-dark.png"),
@@ -366,6 +369,7 @@ class Shooter:
             self.pump(6)
             self.compose_window(window_shot, [(dock.grab(), "top")], "hero", HERO_SIZE)
             self.dock_screens()
+            self.panel_screens(["controls"], also_tabs=["performance", "focus", "desktops"])
             # Macro deck overlay.
             ctx.deck.open()
             self.pump(8)
@@ -417,6 +421,68 @@ class Shooter:
         ctx.hud.hide()
         self.compose_rows([[full], [numbers, compact], [hud]], "dock", pad=36, gap=6)
 
+    def compose_beside(self, dock: Any, panel: Any, shot: str, *, pad: int = 30) -> None:
+        """The dock with the quick panel beside it, top edges aligned, as they sit on screen."""
+        from PySide6.QtCore import QRect
+        from PySide6.QtGui import QPainter
+
+        from wsm.ui.overlays.base import SHADOW
+        from wsm.ui.overlays.quick_panel import DOCK_GAP
+
+        if not self.wanted(shot):
+            return
+        dw, dh = self.logical(dock)
+        pw, ph = self.logical(panel)
+        panel_x = dw - 2 * SHADOW + DOCK_GAP
+        width = panel_x + pw + 2 * pad
+        height = max(dh, ph) + 2 * pad
+        canvas = self.backdrop(width, height)
+        p = QPainter(canvas)
+        p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
+        p.drawPixmap(QRect(pad, pad, dw, dh), dock)
+        p.drawPixmap(QRect(pad + panel_x, pad, pw, ph), panel)
+        p.end()
+        self.save(canvas, shot)
+
+    def panel_screens(self, tabs: Sequence[str], *, also_tabs: Sequence[str] = ()) -> None:
+        """The quick panel beside the dock on *tabs[0]*; *also_tabs* side by side (panel_tabs)."""
+        if not (self.wanted("panel") or self.wanted("panel_tabs")):
+            return
+        ctx = self.ctx
+        dock, panel, quick = ctx.dock, ctx.panel, ctx.quick
+        dock.refresh()
+        dock.show()
+        self.pump(4)
+        # A few samples so the CPU history has a shape (fixed values, see FakeSystem).
+        system = quick.system
+        system.dark = self.theme == "dark"
+        history = (12, 14, 19, 26, 22, 18, 17, 24, 38, 52, 47, 35, 28, 24, 21, 19, 23, 31, 29, 25,
+                   20, 18, 16, 22, 34, 41, 37, 30, 26, 22, 19, 21, 27, 33, 28, 24, 22, 25, 23, 23)
+        for busy in history:
+            system.cpu_busy = busy
+            quick.sample()
+        ctx.settings.update(quick_tab=tabs[0])
+        panel.open()
+        self.pump(8)
+        dock.bar.set_panel_open(True)
+        self.pump(4)
+        self.compose_beside(dock.grab(), panel.grab(), "panel")
+        if also_tabs and self.wanted("panel_tabs"):
+            quick.start_focus(25)
+            ctx.clock.advance(9 * 60 + 18)
+            quick.focus_changed.emit()
+            grabs = []
+            for key in also_tabs:
+                panel.show_tab(key, remember=False, animate=False)
+                self.pump(8)
+                grabs.append(panel.grab())
+            quick.stop_focus()
+            ctx.clock.advance(-(9 * 60 + 18))
+            self.compose_rows([grabs], "panel_tabs", pad=30, gap=4)
+        panel.dismiss()
+        dock.bar.set_panel_open(False)
+        self.pump(4)
+
     def insights(self) -> None:
         page = self.show_page("insights")
         page.set_range(30)
@@ -443,6 +509,7 @@ class Shooter:
             self.ctx.dock.show()
             self.pump(6)
             self.dock_screens()
+            self.panel_screens(["performance"])
             self.insights()
         finally:
             self.dispose()
