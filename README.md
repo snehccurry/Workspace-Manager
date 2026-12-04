@@ -47,6 +47,22 @@ Manager makes desktops something you actually use:
 Workspace Manager 2.0 is a complete rebuild of the original Tkinter dock. See
 [what changed](CHANGELOG.md).
 
+## Screenshots
+
+Framed mockups of the real app, rendered from the screenshots in [`docs/screenshots/`](docs/screenshots) (demo data on fake desktops).
+
+<img src="docs/mockups/01-hero.webp" width="900" alt="Workspace Manager on a laptop: the dock with four named desktops above the Desktops page, and the macro deck floating beside it">
+
+<p>
+<img src="docs/mockups/02-dock-and-desktops.webp" width="49%" alt="The dock floating above the Desktops page in light mode, with each desktop's time today and its Ctrl+Alt shortcut">
+<img src="docs/mockups/03-macro-deck.webp" width="49%" alt="The macro editor for 'Go live' with its steps, and the macro deck overlay with nine coloured keys">
+<img src="docs/mockups/04-workspaces-and-obs.webp" width="49%" alt="The Workspaces page with the Coding workspace, and the OBS Studio settings mapping each desktop to a scene">
+<img src="docs/mockups/05-insights.webp" width="49%" alt="The Insights page in light and dark mode: switches, time tracked, time per desktop and a weekday by hour heatmap">
+<img src="docs/mockups/06-shortcuts-and-cli.webp" width="49%" alt="The Shortcuts page with Ctrl+Alt key caps for every action, next to a PowerShell window running wsm list, switch and stats">
+</p>
+
+Regenerate them with `node tools/mockups/generate.mjs` after `python tools/screenshots.py` (see [Development](#development)).
+
 ## Features
 
 ### The dock
@@ -443,6 +459,7 @@ python -m wsm --self-test                    # headless check of every page and 
 python tools/seed_demo.py --data-dir %TEMP%\wsm-demo
 $env:WSM_DATA_DIR="$env:TEMP\wsm-demo"; $env:WSM_BACKEND="fake"; python -m wsm   # demo on fake desktops
 python tools/screenshots.py                  # re-render docs/screenshots (offscreen, demo data)
+cd tools/mockups; npm install; node generate.mjs   # framed mockups -> docs/mockups (uses installed Chrome)
 ```
 
 The tests never touch your real desktops, windows, shortcuts or registry: they run on fakes
