@@ -23,6 +23,7 @@ __all__ = [
     "layout_has_altgr",
     "mouse_button_down",
     "cursor_pos",
+    "set_foreground",
 ]
 
 log = logging.getLogger(__name__)
@@ -261,5 +262,20 @@ def mouse_button_down() -> bool:
     try:
         user32 = _user32()
         return bool(user32.GetAsyncKeyState(0x01) & 0x8000 or user32.GetAsyncKeyState(0x02) & 0x8000)
+    except OSError:
+        return False
+
+
+def set_foreground(hwnd: int | None) -> bool:
+    """Give *hwnd* the keyboard focus (SetForegroundWindow). Windows only lets the foreground
+    process do this, which the quick panel is when it hands focus back to your window."""
+    if not _WIN or not hwnd:
+        return False
+    try:
+        u = _user32()
+        u.SetForegroundWindow.argtypes = [wintypes.HWND]
+        u.SetForegroundWindow.restype = wintypes.BOOL
+        u.IsWindow.argtypes = [wintypes.HWND]
+        return bool(u.IsWindow(hwnd) and u.SetForegroundWindow(hwnd))
     except OSError:
         return False

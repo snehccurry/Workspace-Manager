@@ -21,6 +21,7 @@ from PySide6.QtCore import QCoreApplication, QObject, QTimer, Signal
 
 from wsm.core import hotkeys
 from wsm.core.actions import DEFAULT_BINDINGS, is_action_id
+from wsm.core.quick import FOCUS_MAX, FOCUS_MIN, PANEL_TABS
 
 __all__ = [
     "deck_dimensions",
@@ -35,6 +36,7 @@ __all__ = [
     "DOCK_MODES",
     "MOUSE_BUTTONS",
     "DECK_SIZES",
+    "QUICK_TABS",
 ]
 
 log = logging.getLogger(__name__)
@@ -51,6 +53,8 @@ DOCK_MODES = ("pinned", "autohide")
 MOUSE_BUTTONS = ("off", "x1", "x2", "ctrl_middle")
 #: Macro deck layouts as "columns x rows".
 DECK_SIZES = ("3x2", "4x3", "5x3", "8x4")
+#: Tabs of the quick panel (the last one used is reopened).
+QUICK_TABS = tuple(t for t, _label, _icon in PANEL_TABS)
 
 
 @dataclass(frozen=True)
@@ -66,6 +70,7 @@ class Settings:
     dock_show_numbers: bool = True
     dock_show_names: bool = True
     dock_collapsed: bool = False
+    dock_panel_button: bool = True
     wrap_around: bool = True
     move_follows: bool = True
     switch_hud: bool = True
@@ -75,6 +80,11 @@ class Settings:
     mouse_button: str = "x1"
     # macro deck
     deck_size: str = "5x3"
+    # quick panel
+    quick_tab: str = "controls"
+    keep_awake: bool = False
+    focus_minutes: int = 25
+    focus_keep_awake: bool = True
     # OBS
     obs_enabled: bool = False
     obs_host: str = "127.0.0.1"
@@ -160,6 +170,7 @@ VALIDATORS: dict[str, Callable[[Any], bool]] = {
     "dock_show_numbers": _is_bool,
     "dock_show_names": _is_bool,
     "dock_collapsed": _is_bool,
+    "dock_panel_button": _is_bool,
     "wrap_around": _is_bool,
     "move_follows": _is_bool,
     "switch_hud": _is_bool,
@@ -167,6 +178,10 @@ VALIDATORS: dict[str, Callable[[Any], bool]] = {
     "hotkeys": _hotkey_map,
     "mouse_button": _choice(MOUSE_BUTTONS),
     "deck_size": _choice(DECK_SIZES),
+    "quick_tab": _choice(QUICK_TABS),
+    "keep_awake": _is_bool,
+    "focus_minutes": _int_range(FOCUS_MIN, FOCUS_MAX),
+    "focus_keep_awake": _is_bool,
     "obs_enabled": _is_bool,
     "obs_host": _text(255, allow_empty=False),
     "obs_port": _int_range(1, 65535),
