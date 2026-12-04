@@ -22,10 +22,23 @@ A complete rebuild. The Tkinter dock of 1.x is replaced by a PySide6 app with a 
     touches the top edge of the screen above it.
   - Compact mode shows only the current desktop until you hover.
   - A right-click menu for new and rename, display options, the deck and hiding the dock.
+- **Quick panel.** A panel that slides out beside the dock, opened from the dock's sliders
+  button, Ctrl+Alt+Q, the tray, the dock menu or `wsm panel`. Esc or a click outside closes it.
+  - *Controls:* keep awake, Windows dark mode, mute, sound and display brightness, dock
+    auto-hide, pausing global shortcuts, and the focus timer.
+  - *Performance:* live CPU (with a short history), memory, GPU and battery, and the Windows 11
+    power mode or, when it isn't available, the power plans.
+  - *Focus:* a 15–90 minute timer with a notification at the end that can keep the PC awake.
+  - *Desktops:* switch, create, launch a workspace, open the macro deck or the app.
+  - Uses only what Windows provides, without administrator rights; a control the PC can't
+    offer (brightness on a desktop monitor, battery, GPU counters, power modes) is left out.
+  - Remembers its tab, opens on whichever side of the dock has room, and works from the
+    keyboard (Tab, arrows, Ctrl+Tab, Ctrl+1–4).
 - **Summon the dock at the pointer** with mouse button 4 (the default) or 5, or Ctrl + middle
   click, or with a shortcut.
 - **Global shortcuts** for every action: desktops 1–9, next, previous, back to the last desktop,
-  move the active window left or right, pin a window, pin an app, the dock and the macro deck.
+  move the active window left or right, pin a window, pin an app, the dock, the quick panel and
+  the macro deck.
   - A recorder captures new shortcuts.
   - Conflict detection catches duplicates and shortcuts Windows reserves, and warns about
     Ctrl+Alt on AltGr keyboard layouts.
@@ -45,7 +58,7 @@ A complete rebuild. The Tkinter dock of 1.x is replaced by a PySide6 app with a 
   - The password is stored with Windows DPAPI.
   - When OBS isn't running, the app retries quietly; it never shows an error popup.
 - **Command line `wsm`.** list, current, switch, next, prev, back, move-window, pin, new,
-  rename, remove, macro, workspace, dock and stats, with `--json`.
+  rename, remove, macro, workspace, dock, panel and stats, with `--json`.
   - Goes through the running app when there is one, so the dock updates and Insights credits
     *Command line*.
   - Without the app it talks to Windows directly.
@@ -68,7 +81,7 @@ A complete rebuild. The Tkinter dock of 1.x is replaced by a PySide6 app with a 
 - **Rotating logs** (1 MB × 3), plus *Open logs folder* and *Open data folder* in Settings.
 - **`--self-test`:** a headless check of the whole app, also run on every CI build.
 - **Tests, CI and packaging.**
-  - 224 tests run on an in-memory desktop backend.
+  - 283 tests run on an in-memory desktop backend.
   - GitHub Actions runs Ruff, the tests on Windows (Python 3.10 and 3.13) and a PyInstaller
     build with `Workspace Manager.exe` and `wsm.exe`.
 

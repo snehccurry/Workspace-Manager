@@ -3,13 +3,15 @@
 Workspace Manager is a PySide6 app in one package, `wsm/`. Its layers depend only downward:
 
 ```
-ui/            pages, overlays (dock, deck, HUD, onboarding), widgets, theme      ← Qt widgets
+ui/            pages, overlays (dock, quick panel, deck, HUD, onboarding),        ← Qt widgets
+               widgets, theme
 services/      desktops, tracker, hotkeys, macros, workspaces, obs, actions,      ← Qt objects, no widgets
-               commands, single_instance, websocket
+               quick, commands, single_instance, websocket
 data/          SQLite repository, settings.json store, exports, 1.x migration
 platform/      VirtualDesktopAccessor backend, Win32 input and windows, launcher, ← the only ctypes code
-               autostart (Run key), DPAPI secrets
-core/          pure logic: shortcuts, targets, steps, actions, analytics, models  ← no Qt, no I/O
+               autostart (Run key), DPAPI secrets, system controls
+core/          pure logic: shortcuts, targets, steps, actions, analytics, models, ← no Qt, no I/O
+               quick (usage maths, focus timer, panel placement)
 ```
 
 `wsm/app.py` wires everything together and `wsm/cli.py` is the `wsm` command line. One
@@ -157,6 +159,17 @@ Overlays (`ui/overlays/`) are frameless, translucent, always-on-top tool windows
 focus. They pin themselves to every desktop so they follow you. Native window calls go through
 `platform/windows.native_hwnd()`, which returns nothing unless Qt runs on its Windows platform
 plugin.
+
+The quick panel (`ui/overlays/quick_panel.py`) is the one overlay created with
+`focusable=True`: it takes the keyboard while open and hands it back to the previous foreground
+window when it closes. Its data comes from `services/quick.QuickControls`, which samples usage
+once a second only while the panel is visible and runs slow calls (brightness over WMI) on a
+worker thread. `platform/system.py` holds the Windows side, all through ctypes with no extra
+dependencies: `GetSystemTimes`, `GlobalMemoryStatusEx`, the PDH `GPU Engine` counters,
+`GetSystemPowerStatus`, the `powrprof` plan and power-mode overlay calls, Core Audio's
+`IAudioEndpointVolume`, `WmiMonitorBrightness` through PowerShell, `SetThreadExecutionState`
+and the `Personalize` registry values. Each probe returns `None` when the PC can't answer and
+the panel hides that control. `FakeSystem` stands in for it in tests and screenshots.
 
 ## Tests and tools
 

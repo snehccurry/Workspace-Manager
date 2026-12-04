@@ -55,10 +55,11 @@ Framed mockups of the real app, rendered from the screenshots in [`docs/screensh
 
 <p>
 <img src="docs/mockups/02-dock-and-desktops.webp" width="49%" alt="The dock floating above the Desktops page in light mode, with each desktop's time today and its Ctrl+Alt shortcut">
-<img src="docs/mockups/03-macro-deck.webp" width="49%" alt="The macro editor for 'Go live' with its steps, and the macro deck overlay with nine coloured keys">
-<img src="docs/mockups/04-workspaces-and-obs.webp" width="49%" alt="The Workspaces page with the Coding workspace, and the OBS Studio settings mapping each desktop to a scene">
-<img src="docs/mockups/05-insights.webp" width="49%" alt="The Insights page in light and dark mode: switches, time tracked, time per desktop and a weekday by hour heatmap">
-<img src="docs/mockups/06-shortcuts-and-cli.webp" width="49%" alt="The Shortcuts page with Ctrl+Alt key caps for every action, next to a PowerShell window running wsm list, switch and stats">
+<img src="docs/mockups/03-quick-panel.webp" width="49%" alt="The quick panel open beside the dock: Keep awake, Dark mode, Focus, Mute, Dock auto-hide and Shortcuts tiles with sound and brightness sliders, and its Performance tab with CPU, memory, GPU and battery">
+<img src="docs/mockups/04-macro-deck.webp" width="49%" alt="The macro editor for 'Go live' with its steps, and the macro deck overlay with nine coloured keys">
+<img src="docs/mockups/05-workspaces-and-obs.webp" width="49%" alt="The Workspaces page with the Coding workspace, and the OBS Studio settings mapping each desktop to a scene">
+<img src="docs/mockups/06-insights.webp" width="49%" alt="The Insights page in light and dark mode: switches, time tracked, time per desktop and a weekday by hour heatmap">
+<img src="docs/mockups/07-shortcuts-and-cli.webp" width="49%" alt="The Shortcuts page with Ctrl+Alt key caps for every action, next to a PowerShell window running wsm list, switch and stats">
 </p>
 
 Regenerate them with `node tools/mockups/generate.mjs` after `python tools/screenshots.py` (see [Development](#development)).
@@ -86,6 +87,45 @@ Regenerate them with `node tools/mockups/generate.mjs` after `python tools/scree
 
 <p align="center">
 <img src="docs/screenshots/dock-light.png" width="900" alt="The same four dock variations in light mode">
+</p>
+
+### Quick panel
+
+<img src="docs/screenshots/quick-panel-dark.png" width="900" alt="The quick panel open to the right of the dock in dark mode: a rail with Controls, Performance, Focus and Desktops, six tiles (Keep awake, Dark mode, Focus, Mute, Dock auto-hide, Shortcuts), and Sound and Display brightness sliders">
+
+A set-and-forget panel that slides out beside the dock, like the quick access menu on a handheld
+console. Open it with the **sliders button** on the dock, **Ctrl+Alt+Q**, the tray, the dock menu
+or `wsm panel`. It opens next to the dock (right, left, below or above, wherever there is room),
+or at the right edge of the screen when the dock is hidden. It remembers the last tab.
+
+- **Controls:**
+  - *Keep awake* stops the PC sleeping and the screen turning off while it is on, and is
+    restored when the app starts;
+  - *Dark mode* switches Windows' own app and system theme;
+  - *Mute*, plus **sound** and **display brightness** sliders;
+  - *Dock auto-hide* and *Shortcuts* (pause all global shortcuts);
+  - *Focus* starts or stops the focus timer.
+- **Performance:** live CPU use with a short history graph, memory, GPU and battery. Below them,
+  the **Windows 11 power mode** (Efficiency, Balanced, Performance) when the
+  Balanced plan is active; otherwise your **power plans**, to switch between them.
+- **Focus:** a timer of 15 to 90 minutes (5 minutes more at a time while it runs), with a
+  notification at the end. It can keep the PC awake while it runs.
+- **Desktops:** switch desktops, create one, launch a workspace, and open the macro deck or the
+  main window.
+
+Everything uses what Windows already has, without administrator rights. A control is left out
+when the PC can't do it, instead of showing a value it can't read: no brightness slider on a
+desktop monitor without brightness control, no battery on a desktop PC, no GPU line without the
+GPU counters, and no power section when there's neither a power mode nor more than one plan.
+
+**Keys:** <kbd>Esc</kbd> or a click outside closes it and gives the keyboard back to your window.
+<kbd>Ctrl</kbd>+<kbd>Tab</kbd> and <kbd>Ctrl</kbd>+<kbd>1</kbd> … <kbd>4</kbd> change tabs, and
+<kbd>Tab</kbd>, the arrow keys and <kbd>Space</kbd> work the controls. The dock button can be
+hidden in Settings.
+
+<p>
+<img src="docs/screenshots/quick-panel-light.png" width="49%" alt="The quick panel in light mode beside the dock, on its Performance tab: CPU 23% with a history graph, memory 9.8 of 16 GB, GPU 14%, battery 76% and plugged in, and the power mode set to Balanced">
+<img src="docs/screenshots/quick-panel-tabs-dark.png" width="49%" alt="Three of the quick panel's tabs in dark mode: Performance with CPU, memory, GPU, battery and power mode; Focus with a 25 minute session at 15:42 and a keep-awake switch; and Desktops with four desktops, two workspaces and buttons for the macro deck and the app">
 </p>
 
 ### Desktops
@@ -218,8 +258,8 @@ connected. The password is stored with Windows' DPAPI, so only your Windows acco
 - **Light and dark themes,** or follow Windows. Six accent colours, with *sky* as the default.
 - **Animations** can be turned off: fades, the dock's gliding highlight and page transitions.
   They also start off if Windows' own animation setting is off.
-- **Dock:** show or hide it, *always visible* or *auto-hide*, numbers, names, compact mode and
-  *Reset position*.
+- **Dock:** show or hide it, *always visible* or *auto-hide*, numbers, names, compact mode, the
+  quick panel button and *Reset position*.
 - **Switching:**
   - wrap around from the last desktop to the first;
   - go with a moved window;
@@ -233,7 +273,7 @@ connected. The password is stored with Windows' DPAPI, so only your Windows acco
 - **Tray icon:** it shows the number of the desktop you're on. Its menu can:
   - switch desktops or create a new one;
   - show or hide the dock;
-  - open the macro deck or launch a workspace;
+  - open the macro deck or the quick panel, or launch a workspace;
   - turn global shortcuts on or off;
   - open Settings or quit.
 - **Only one copy runs.** Starting it again brings the window forward.
@@ -292,6 +332,7 @@ workspace-manager           # or: pythonw -m wsm
 | Pin or unpin every window of the active app | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> |
 | Show or hide the dock at the pointer | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> or mouse button 4 |
 | Open the macro deck | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>M</kbd> |
+| Open or close the quick panel | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Q</kbd> |
 | Run a macro | Its own shortcut, set in the macro editor |
 
 **In the window**
@@ -302,7 +343,8 @@ workspace-manager           # or: pythonw -m wsm
 | New desktop, macro or workspace (on its page) | <kbd>Ctrl</kbd>+<kbd>N</kbd> |
 | Keyboard shortcuts | <kbd>?</kbd> or <kbd>Ctrl</kbd>+<kbd>/</kbd> |
 | Hide to the tray · quit | <kbd>Ctrl</kbd>+<kbd>W</kbd> · <kbd>Ctrl</kbd>+<kbd>Q</kbd> |
-| Close the macro deck | <kbd>Esc</kbd> |
+| Close the macro deck or the quick panel | <kbd>Esc</kbd> |
+| Quick panel tabs | <kbd>Ctrl</kbd>+<kbd>Tab</kbd> · <kbd>Ctrl</kbd>+<kbd>1</kbd> … <kbd>4</kbd> |
 
 Windows' own <kbd>Ctrl</kbd>+<kbd>Win</kbd>+<kbd>←</kbd>/<kbd>→</kbd> and Task View keep
 working, and Workspace Manager follows along.
@@ -330,6 +372,7 @@ directly and still record the switch.
 | `wsm macro NAME` | Runs a macro (needs the app running) |
 | `wsm workspace NAME` | Launches a workspace (needs the app running) |
 | `wsm dock` | Shows the dock at the pointer (needs the app running) |
+| `wsm panel` | Opens or closes the quick panel (needs the app running) |
 | `wsm stats [--days N]` | Usage summary from your local history (default 7 days) |
 
 Add `--json` before the command for machine-readable output, e.g. `wsm --json list`. Exit
