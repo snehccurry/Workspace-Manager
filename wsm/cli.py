@@ -8,7 +8,7 @@
     wsm move-window 3 [--follow]  move the active window (your terminal, when typed by hand)
     wsm pin [--app]               pin / unpin the active window (or all of its app's) on all desktops
     wsm new [NAME] · wsm rename TARGET NAME · wsm remove TARGET --yes
-    wsm macro NAME · wsm workspace NAME · wsm dock     (need the app running)
+    wsm macro NAME · wsm workspace NAME · wsm dock · wsm panel   (need the app running)
     wsm stats [--days 7] [--json]
 
 When Workspace Manager is running, desktop commands go through it, so the dock updates at once
@@ -67,6 +67,7 @@ def build_parser() -> argparse.ArgumentParser:
     ws = sub.add_parser("workspace", help="launch a workspace by name (needs the app)")
     ws.add_argument("name")
     sub.add_parser("dock", help="show the dock at the cursor (needs the app)")
+    sub.add_parser("panel", help="open or close the quick panel (needs the app)")
     st = sub.add_parser("stats", help="usage summary from your local history")
     st.add_argument("--days", type=int, default=7, help="how many days, ending today (default 7)")
     return p

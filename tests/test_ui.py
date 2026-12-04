@@ -182,6 +182,149 @@ def test_macro_deck(ctx: AppContext, qtbot: Any) -> None:
     qtbot.waitUntil(lambda: not deck.isVisible(), timeout=2000)
 
 
+def _panel_fixture(ctx: AppContext) -> Any:
+    from wsm.ui.overlays.quick_panel import CARD_H, CARD_W
+
+    panel = ctx.panel
+    assert panel.sizeHint().width() > CARD_W and panel.sizeHint().height() > CARD_H
+    return panel
+
+
+def test_quick_panel_opens_beside_the_dock(ctx: AppContext, qtbot: Any) -> None:
+    from wsm.ui.overlays.base import SHADOW
+
+    panel = _panel_fixture(ctx)
+    ctx.dock.apply_mode()
+    assert ctx.dock.bar.panel_rect() is not None
+    with qtbot.waitSignal(ctx.events.toggle_panel):
+        ctx.dock.bar.panel_requested.emit()  # the dock's button
+    assert panel.isVisible() and ctx.dock.bar.panel_open
+    qtbot.waitUntil(lambda: panel.pos() + QPoint(SHADOW, SHADOW) == panel.target()[0], timeout=2000)  # slid in
+    dock = panel.dock_rect()
+    card = panel.card_pos()
+    assert dock is not None
+    if panel.side == "right":
+        assert card.x() >= dock.right and card.y() == dock.y
+    assert ctx.quick.sampling  # live usage only while open
+    for key in ("controls", "performance", "focus", "desktops"):
+        panel.show_tab(key)
+        assert panel.current_tab() == key
+        _render(panel)
+    assert ctx.settings.quick_tab == "desktops"  # remembered
+    ctx.events.toggle_panel.emit()
+    qtbot.waitUntil(lambda: not panel.isVisible(), timeout=2000)
+    assert not ctx.quick.sampling and not ctx.dock.bar.panel_open
+    panel.open()
+    assert panel.current_tab() == "desktops"
+    panel.dismiss()
+
+
+def test_quick_panel_without_the_dock_uses_the_screen_edge(ctx: AppContext) -> None:
+    panel = _panel_fixture(ctx)
+    ctx.settings.update(dock_enabled=False)
+    ctx.dock.hide()
+    assert panel.dock_rect() is None
+    panel.open()
+    assert panel.side == "left"
+    panel.dismiss()
+
+
+@pytest.mark.parametrize("theme_name", ["dark", "light"])
+def test_quick_panel_controls_act(ctx: AppContext, theme_name: str) -> None:
+    from PySide6.QtCore import QEvent
+    from PySide6.QtGui import QKeyEvent
+
+    ctx.settings.update(theme=theme_name)
+    panel = _panel_fixture(ctx)
+    system = ctx.quick.system
+    ctx.dock.apply_mode()
+    ctx.settings.update(quick_tab="controls")
+    panel.open()
+    assert all(t.isVisibleTo(panel) for t in panel.all_tiles())
+    panel.tile_awake.click()
+    assert ctx.settings.keep_awake and system.awake
+    panel.tile_dark.click()
+    assert system.dark is False
+    panel.tile_autohide.click()
+    assert ctx.settings.dock_mode == "autohide"
+    panel.tile_keys.click()
+    assert ctx.settings.hotkeys_enabled is False
+    panel.tile_focus.click()
+    assert ctx.quick.timer.running and panel.tile_focus.isChecked()
+    panel.tile_focus.click()
+    assert not ctx.quick.timer.running
+    panel.tile_mute.click()
+    assert system.vol == (42, True) and panel.tile_mute.state_text() == "Muted"
+    panel.volume.slider.setValue(70)
+    assert system.vol == (70, False)
+    assert panel.bright.isVisibleTo(panel)
+    panel.bright.slider.valueReleased.emit(30)  # released at the slider's current value
+    assert system.bright == panel.bright.slider.value()
+    _render(panel)
+    # Keyboard: Ctrl+Tab moves to the next tab, Esc closes.
+    panel.keyPressEvent(QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_Tab, Qt.KeyboardModifier.ControlModifier))
+    assert panel.current_tab() == "performance"
+    panel.keyPressEvent(QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_4, Qt.KeyboardModifier.ControlModifier))
+    assert panel.current_tab() == "desktops"
+    panel.keyPressEvent(QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_Escape, Qt.KeyboardModifier.NoModifier))
+    assert panel._closing or not panel.isVisible()  # noqa: SLF001
+
+
+def test_quick_panel_hides_what_the_pc_cannot_do(ctx: AppContext) -> None:
+    panel = _panel_fixture(ctx)
+    system = ctx.quick.system
+    system.vol = system.bright = system.dark = system.batt = system.gpu_busy = None
+    system.mode = None
+    system.plans = system.plans[:1]
+    ctx.quick.refresh_brightness()
+    ctx.settings.update(quick_tab="controls")
+    panel.open()
+    assert not panel.tile_mute.isVisibleTo(panel) and not panel.tile_dark.isVisibleTo(panel)
+    assert not panel.volume.isVisibleTo(panel) and not panel.bright.isVisibleTo(panel)
+    panel.show_tab("performance")
+    assert panel.cpu.isVisibleTo(panel) and panel.memory.isVisibleTo(panel)
+    assert not panel.gpu.isVisibleTo(panel) and not panel.battery.isVisibleTo(panel)
+    assert not panel.power_label.isVisibleTo(panel)
+    _render(panel)
+    panel.dismiss()
+
+
+def test_quick_panel_power_and_desktops(ctx: AppContext, backend: FakeBackend) -> None:
+    from wsm.core.quick import BALANCED_SCHEME, POWER_MODES
+
+    panel = _panel_fixture(ctx)
+    system = ctx.quick.system
+    ctx.settings.update(quick_tab="performance")
+    panel.open()
+    assert panel.power_modes.isVisibleTo(panel) and panel.power_modes.value() == POWER_MODES[1][0]
+    panel.power_modes.valueChanged.emit(POWER_MODES[0][0])
+    assert system.mode == POWER_MODES[0][0]
+    system.plan = "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c"
+    ctx.quick.power_changed.emit()
+    assert panel.plans_box.isVisibleTo(panel) and panel.plans.count() == 3
+    panel.plans.itemAt(0).widget().click()
+    assert system.plan == BALANCED_SCHEME
+    panel.show_tab("desktops")
+    assert panel.desk_rows.count() == 3
+    panel.desk_rows.itemAt(1).widget().click()
+    assert backend.current() == 1
+    panel.new_desktop.click()
+    assert backend.count() == 4 and panel.desk_rows.count() == 4
+    panel.dismiss()
+
+
+def test_panel_action_and_command(ctx: AppContext) -> None:
+    from wsm.services.commands import app_command
+
+    toggled: list[int] = []
+    ctx.events.toggle_panel.connect(lambda: toggled.append(1))
+    assert ctx.actions.run("panel")
+    assert app_command(ctx, {"cmd": "panel"})["ok"]
+    assert toggled == [1, 1]
+    ctx.settings.update(dock_panel_button=False)
+    assert ctx.dock.bar.panel_rect() is None
+
+
 def test_hud(ctx: AppContext) -> None:
     ctx.hud.show_desktop(2, "Browser")
     assert ctx.hud.text() == "2 · Browser"

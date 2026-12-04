@@ -113,6 +113,7 @@ class SettingsPage(LazyRefresh, QWidget):
         g.add("Desktop numbers", None, self._toggle("dock_show_numbers", "Desktop numbers"))
         g.add("Desktop names", "Turn off for a compact dock of numbers.", self._toggle("dock_show_names", "Desktop names"))
         g.add("Compact", "Show only the current desktop until you hover it.", self._toggle("dock_collapsed", "Compact dock"))
+        g.add("Quick panel button", "The sliders button on the dock opens the quick panel. Ctrl+Alt+Q opens it too.", self._toggle("dock_panel_button", "Quick panel button"))
         reset = Button("Reset position", "secondary", size="sm")
         reset.clicked.connect(self._reset_dock)
         g.add("Position", "Put the dock back at the top centre of the main screen.", reset)

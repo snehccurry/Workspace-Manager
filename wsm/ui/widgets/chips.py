@@ -430,9 +430,11 @@ class SegmentedControl(KeyboardFocusMixin, QWidget):
         *,
         size: str = "md",
         equal_width: bool = False,
+        stretch: bool = False,
     ) -> None:
         super().__init__(parent)
         self._options: list[tuple[Any, str]] = []
+        self._stretch = stretch
         self._index = -1
         self._hover_index = -1
         self._equal = equal_width
@@ -447,7 +449,7 @@ class SegmentedControl(KeyboardFocusMixin, QWidget):
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setMouseTracking(True)
         self.setAttribute(Qt.WidgetAttribute.WA_Hover, True)
-        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding if stretch else QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         self._ring_radius = 8.0
         self._key_commit_ms = 0
         self._commit_timer = QTimer(self)
@@ -475,7 +477,11 @@ class SegmentedControl(KeyboardFocusMixin, QWidget):
         values = [v for v, _ in self._options]
         self._index = values.index(old) if old in values else (-1 if not values else self._index if 0 <= self._index < len(values) else -1)
         self._indicator = None
-        self.setFixedSize(self.sizeHint())
+        if self._stretch:
+            self.setFixedHeight(self._height)
+            self.setMinimumWidth(sum(self._natural_widths()) + 4)
+        else:
+            self.setFixedSize(self.sizeHint())
         self.update()
         self._commit_timer.stop()
         self._reported = self.value()
@@ -494,9 +500,23 @@ class SegmentedControl(KeyboardFocusMixin, QWidget):
             self._set_index(values.index(value), emit=False)
             self._reported = self.value()
 
-    def _segment_widths(self) -> list[int]:
+    def resizeEvent(self, event: Any) -> None:  # noqa: N802
+        if self._stretch:
+            self._anim.stop()
+            self._indicator = None  # segments moved: recompute the pill from the index
+        super().resizeEvent(event)
+
+    def _natural_widths(self) -> list[int]:
         fm = QFontMetrics(self.font())
-        widths = [fm.horizontalAdvance(lab) + 2 * self._pad for _v, lab in self._options]
+        return [fm.horizontalAdvance(lab) + 2 * self._pad for _v, lab in self._options]
+
+    def _segment_widths(self) -> list[int]:
+        widths = self._natural_widths()
+        if self._stretch and widths and self.width() - 4 >= sum(widths):
+            # Fill the width: equal segments, the remainder spread from the left.
+            n = len(widths)
+            base, extra = divmod(self.width() - 4, n)
+            return [base + (1 if i < extra else 0) for i in range(n)]
         if self._equal and widths:
             m = max(widths)
             widths = [m] * len(widths)

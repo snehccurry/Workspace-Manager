@@ -1,8 +1,8 @@
 """Global shortcut actions: ids, labels and the default bindings.
 
 An *action id* names something a global shortcut can do: ``desktop:3`` (switch to desktop 3),
-``next``, ``prev``, ``last``, ``move_next``, ``move_prev``, ``dock``, ``deck``, ``pin_window``
-or ``macro:<id>``. Bindings are stored in settings as ``{action id: shortcut text}``; ``""``
+``next``, ``prev``, ``last``, ``move_next``, ``move_prev``, ``dock``, ``panel``, ``deck``,
+``pin_window`` or ``macro:<id>``. Bindings are stored in settings as ``{action id: shortcut text}``; ``""``
 means unbound.
 """
 
@@ -34,6 +34,7 @@ FIXED_ACTIONS: tuple[tuple[str, str], ...] = (
     ("pin_window", "Pin or unpin the active window on all desktops"),
     ("pin_app", "Pin or unpin every window of the active app on all desktops"),
     ("dock", "Show or hide the dock at the cursor"),
+    ("panel", "Open or close the quick panel"),
     ("deck", "Open the macro deck"),
 )
 
@@ -50,6 +51,7 @@ DEFAULT_BINDINGS: dict[str, str] = {
     "pin_window": "Ctrl+Alt+P",
     "pin_app": "Ctrl+Alt+Shift+P",
     "dock": "Ctrl+Alt+Space",
+    "panel": "Ctrl+Alt+Q",
     "deck": "Ctrl+Alt+M",
 }
 
@@ -57,7 +59,7 @@ DEFAULT_BINDINGS: dict[str, str] = {
 ACTION_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Switch desktops", ("next", "prev", "last", *(f"desktop:{n}" for n in range(1, MAX_DESKTOP_SHORTCUTS + 1)))),
     ("Windows", ("move_next", "move_prev", "pin_window", "pin_app")),
-    ("Dock & macro deck", ("dock", "deck")),
+    ("Dock, quick panel & macro deck", ("dock", "panel", "deck")),
 )
 
 

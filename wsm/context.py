@@ -28,6 +28,7 @@ if TYPE_CHECKING:
     from wsm.services.hotkeys import HotkeyService
     from wsm.services.macros import MacroRunner
     from wsm.services.obs import ObsService
+    from wsm.services.quick import QuickControls
     from wsm.services.tracker import UsageTracker
     from wsm.services.workspaces import WorkspaceLauncher
     from wsm.ui.theme import ThemeManager
@@ -53,6 +54,8 @@ class AppEvents(QObject):
     summon_dock = Signal(bool)
     #: Open (or close) the macro deck.
     toggle_deck = Signal()
+    #: Open (or close) the quick panel beside the dock.
+    toggle_panel = Signal()
 
 
 @dataclass
@@ -75,6 +78,7 @@ class AppContext:
     tray: Any = None
     dock: Any = None
     deck: Any = None
+    panel: Any = None
     hud: Any = None
     tracker: UsageTracker | None = None
     hotkeys: HotkeyService | None = None
@@ -82,6 +86,7 @@ class AppContext:
     workspaces: WorkspaceLauncher | None = None
     obs: ObsService | None = None
     actions: ActionDispatcher | None = None
+    quick: QuickControls | None = None
     flags: dict[str, Any] = field(default_factory=dict)
 
     def today(self) -> date:

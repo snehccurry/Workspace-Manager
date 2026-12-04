@@ -4,7 +4,7 @@
 
     ctx = create_context(app, data_dir)     # settings (+ 1.x migration), repo, theme, desktops, input
     window = create_main_window(ctx)        # sets ctx.window
-    start_services(ctx)                     # tracker, OBS, macros, workspaces, shortcuts, dock, deck
+    start_services(ctx)                     # tracker, OBS, macros, workspaces, shortcuts, dock, panel, deck
     after_show(ctx)                         # one-time notices, onboarding
 
 Startup order: AUMID → single instance (a second launch shows the first one's window) → logging →
@@ -248,6 +248,7 @@ def start_services(ctx: AppContext, *, start_timers: bool = True) -> None:
     from wsm.services.hotkeys import HotkeyService
     from wsm.services.macros import MacroRunner, StepExecutor, SystemKeyboard
     from wsm.services.obs import ObsService
+    from wsm.services.quick import QuickControls
     from wsm.services.tracker import UsageTracker
     from wsm.services.workspaces import WorkspaceLauncher
 
@@ -288,6 +289,9 @@ def start_services(ctx: AppContext, *, start_timers: bool = True) -> None:
     ctx.workspaces = WorkspaceLauncher(ctx.repo, ctx.desktops, executor, record=record, parent=ctx.events)
     executor.workspaces = ctx.workspaces
     ctx.actions = ActionDispatcher(ctx, notify=lambda text, kind: notify(ctx, text, kind))
+    from wsm.platform.system import create_system
+
+    ctx.quick = QuickControls(s, create_system("fake" if fake else None), ctx.clock, notify=lambda text, kind: notify(ctx, text, kind), parent=ctx.events)
     ctx.hotkeys = HotkeyService(
         s,
         ctx.repo,
@@ -305,11 +309,16 @@ def start_services(ctx: AppContext, *, start_timers: bool = True) -> None:
     from wsm.ui.overlays.deck import MacroDeckWindow
     from wsm.ui.overlays.dock import DockWindow
     from wsm.ui.overlays.hud import SwitchHud
+    from wsm.ui.overlays.quick_panel import QuickPanelWindow
 
     ctx.dock = DockWindow(ctx)
     ctx.deck = MacroDeckWindow(ctx)
+    ctx.panel = QuickPanelWindow(ctx)
     if fake:
         ctx.deck.mouse_probe = lambda: False
+        ctx.panel.mouse_probe = lambda: False
+        ctx.panel.foreground_probe = lambda: None
+        ctx.panel.restore_focus = lambda _hwnd: None
     backend = ctx.desktops.backend
     ctx.hud = SwitchHud((lambda hwnd: backend.set_window_pinned(hwnd, True)) if backend is not None else None)
 
@@ -328,6 +337,8 @@ def start_services(ctx: AppContext, *, start_timers: bool = True) -> None:
         ctx.hotkeys.apply()
         ctx.obs.start()
         ctx.dock.apply_mode()
+        ctx.quick.apply_keep_awake()
+        ctx.quick.refresh_brightness()  # PowerShell is slow to start: have it ready for the panel
     else:
         ctx.desktops.refresh()
 
@@ -368,6 +379,8 @@ def shutdown(ctx: AppContext) -> None:
         ("desktops", ctx.desktops.stop),
         ("obs", lambda: ctx.obs.stop() if ctx.obs else None),
         ("dock", lambda: ctx.dock.hide() if ctx.dock else None),
+        ("quick panel", lambda: ctx.panel.hide() if ctx.panel else None),
+        ("keep awake", lambda: ctx.quick.shutdown() if ctx.quick else None),
         ("deck", lambda: ctx.deck.hide() if ctx.deck else None),
         ("hud", lambda: ctx.hud.hide() if ctx.hud else None),
         ("tray", lambda: ctx.tray.hide() if ctx.tray else None),

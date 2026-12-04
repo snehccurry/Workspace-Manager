@@ -8,6 +8,8 @@
   (mouse button, shortcut, tray, ``wsm dock``) or touch the top edge of the screen above it.
 * Summoned with the mouse button or a shortcut it opens under the pointer and goes back (or
   away) after you pick a desktop or move the pointer off it.
+* The sliders button next to ⋯ opens the quick panel beside the dock
+  (:mod:`wsm.ui.overlays.quick_panel`); Settings → Dock can hide the button.
 
 The dock never takes keyboard focus, so the window you were typing in stays active.
 """
@@ -40,6 +42,7 @@ BAR_HEIGHT = 36
 TILE = 22
 GRIP_W = 16
 MORE_W = 28
+PANEL_W = 28
 GAP = 4
 ITEM_PAD = 10
 NAME_MAX = 132
@@ -91,10 +94,12 @@ def layout_items(
 
 
 class DockBar(QWidget):
-    """The painted row: grip · desktops · ⋯. Emits ``activated(index)``, ``menu_requested(pos)``,
-    ``drag_moved(delta)`` / ``drag_finished()`` and ``collapse_toggled()``."""
+    """The painted row: grip · desktops · quick panel · ⋯. Emits ``activated(index)``,
+    ``menu_requested(pos)``, ``panel_requested()``, ``drag_moved(delta)`` / ``drag_finished()``
+    and ``collapse_toggled()``."""
 
     activated = Signal(int)
+    panel_requested = Signal()
     menu_requested = Signal(QPoint)
     drag_moved = Signal(QPoint)
     drag_finished = Signal()
@@ -107,8 +112,11 @@ class DockBar(QWidget):
         self._numbers = True
         self._names = True
         self._collapsed = False
+        self._panel_button = True
+        self._panel_open = False
         self._items: list[DockItem] = []
         self._hover = -1
+        self._hover_panel = False
         self._press: QPoint | None = None
         self._press_target: str = ""
         self._dragging = False
@@ -123,10 +131,13 @@ class DockBar(QWidget):
         self.setFont(fonts.font(13, 500))
 
     # ------------------------------------------------------------------ data
-    def set_state(self, desktops: list[DesktopInfo], current: int, *, numbers: bool, names: bool, collapsed: bool) -> None:
+    def set_state(
+        self, desktops: list[DesktopInfo], current: int, *, numbers: bool, names: bool, collapsed: bool, panel_button: bool = True
+    ) -> None:
         """Replace everything (no animation)."""
         self._desktops = list(desktops)
         self._numbers, self._names, self._collapsed = numbers, names, collapsed
+        self._panel_button = panel_button
         self._current = current
         self._relayout()
         self._indicator = self._item_rect(current)
@@ -148,6 +159,17 @@ class DockBar(QWidget):
         self._anim.setStartValue(old)
         self._anim.setEndValue(target)
         self._anim.start()
+
+    def set_panel_open(self, open_: bool) -> None:
+        """Highlight the quick panel button while the panel is open."""
+        if open_ != self._panel_open:
+            self._panel_open = open_
+            self.update()
+
+    @property
+    def panel_open(self) -> bool:
+        """Is the quick panel showing (its button is highlighted)?"""
+        return self._panel_open
 
     def _on_anim(self, value: Any) -> None:
         self._indicator = QRectF(value)
@@ -179,12 +201,23 @@ class DockBar(QWidget):
             measure=fm.horizontalAdvance,
         )
         end = self._items[-1].rect.right() if self._items else GRIP_W + GAP
-        self.setFixedWidth(int(end + GAP + MORE_W))
+        extra = PANEL_W + 2 if self._panel_button else 0
+        self.setFixedWidth(int(end + GAP + extra + MORE_W))
         self.updateGeometry()
 
     def more_rect(self) -> QRectF:
         """The ⋯ button."""
         return QRectF(self.width() - MORE_W, (BAR_HEIGHT - MORE_W) / 2, MORE_W, MORE_W)
+
+    def panel_rect(self) -> QRectF | None:
+        """The quick panel button (None when it's turned off)."""
+        if not self._panel_button:
+            return None
+        return QRectF(self.width() - MORE_W - 2 - PANEL_W, (BAR_HEIGHT - PANEL_W) / 2, PANEL_W, PANEL_W)
+
+    def _over_panel(self, pos: QPoint) -> bool:
+        r = self.panel_rect()
+        return r is not None and r.contains(pos.toPointF())
 
     def grip_rect(self) -> QRectF:
         """The drag grip."""
@@ -214,11 +247,17 @@ class DockBar(QWidget):
             self._hover = hover
             self.update()
         over_grip = self.grip_rect().contains(pos.toPointF())
-        self.setCursor(Qt.CursorShape.OpenHandCursor if over_grip else Qt.CursorShape.PointingHandCursor if hover >= 0 or self.more_rect().contains(pos.toPointF()) else Qt.CursorShape.ArrowCursor)
+        over_panel = self._over_panel(pos)
+        if over_panel != self._hover_panel:
+            self._hover_panel = over_panel
+            self.update()
+        clickable = hover >= 0 or over_panel or self.more_rect().contains(pos.toPointF())
+        self.setCursor(Qt.CursorShape.OpenHandCursor if over_grip else Qt.CursorShape.PointingHandCursor if clickable else Qt.CursorShape.ArrowCursor)
         super().mouseMoveEvent(event)
 
     def leaveEvent(self, event: Any) -> None:  # noqa: N802
         self._hover = -1
+        self._hover_panel = False
         self.update()
         super().leaveEvent(event)
 
@@ -235,6 +274,8 @@ class DockBar(QWidget):
             self._press_target = "grip"
         elif self.more_rect().contains(pos.toPointF()):
             self._press_target = "more"
+        elif self._over_panel(pos):
+            self._press_target = "panel"
         elif self.item_at(pos) >= 0:
             self._press_target = "item"
         else:
@@ -252,6 +293,8 @@ class DockBar(QWidget):
             return
         if target == "more" and self.more_rect().contains(pos.toPointF()):
             self.menu_requested.emit(self.mapToGlobal(self.more_rect().bottomLeft().toPoint()))
+        elif target == "panel" and self._over_panel(pos):
+            self.panel_requested.emit()
         elif target == "item":
             index = self.item_at(pos)
             if index >= 0:
@@ -302,6 +345,14 @@ class DockBar(QWidget):
                 p.setFont(fonts.font(14, 700 if active else 600, tabular=True))
                 p.setPen(QColor(pal.accent if active else pal.text_muted))
                 p.drawText(r, int(Qt.AlignmentFlag.AlignCenter), str(item.number))
+        panel = self.panel_rect()
+        if panel is not None:
+            if self._panel_open:
+                fill_rounded(p, panel, 8.0, pal.accent_soft)
+            elif self._hover_panel:
+                fill_rounded(p, panel, 8.0, pal.hover)
+            pm = icons.pixmap("sliders", 18, QColor(pal.accent if self._panel_open else pal.text_muted), dpr)
+            p.drawPixmap(int(panel.center().x() - 9), int(panel.center().y() - 9), pm)
         more = self.more_rect()
         pm = icons.pixmap("more", 18, QColor(pal.text_muted), dpr)
         p.drawPixmap(int(more.center().x() - 9), int(more.center().y() - 9), pm)
@@ -336,6 +387,7 @@ class DockWindow(OverlayWindow):
         self._edge.timeout.connect(self._poll_edge)
         self.bar.activated.connect(self._on_activated)
         self.bar.menu_requested.connect(self.open_menu)
+        self.bar.panel_requested.connect(ctx.events.toggle_panel.emit)
         self.bar.drag_moved.connect(lambda d: self.move(self.pos() + d))
         self.bar.drag_finished.connect(self._on_drag_finished)
         self.bar.collapse_toggled.connect(lambda: ctx.settings.update(dock_collapsed=not ctx.settings.dock_collapsed))
@@ -351,7 +403,9 @@ class DockWindow(OverlayWindow):
         """Rebuild from the desktop list and settings."""
         s = self._ctx.settings
         d = self._ctx.desktops
-        self.bar.set_state(d.desktops(), d.current(), numbers=s.dock_show_numbers, names=s.dock_show_names, collapsed=s.dock_collapsed)
+        self.bar.set_state(
+            d.desktops(), d.current(), numbers=s.dock_show_numbers, names=s.dock_show_names, collapsed=s.dock_collapsed, panel_button=s.dock_panel_button
+        )
         self.adjustSize()
         self.update()
 
@@ -373,7 +427,7 @@ class DockWindow(OverlayWindow):
             self.present()
 
     def _on_setting(self, key: str) -> None:
-        if key in ("dock_show_numbers", "dock_show_names", "dock_collapsed"):
+        if key in ("dock_show_numbers", "dock_show_names", "dock_collapsed", "dock_panel_button"):
             home = self.card_pos()
             self.refresh()
             if self.isVisible():
@@ -520,6 +574,7 @@ class DockWindow(OverlayWindow):
             checked=s.dock_mode == "autohide",
         )
         menu.add_separator()
+        menu.add_action("Quick panel", ctx.events.toggle_panel.emit, icon="sliders")
         menu.add_action("Macro deck", ctx.events.toggle_deck.emit, icon="grid")
         menu.add_action("Open Workspace Manager", lambda: ctx.window.show_main("desktops") if ctx.window else None, icon="external")
         menu.add_action("Hide the dock", lambda: s.update(dock_enabled=False), icon="eye_off")

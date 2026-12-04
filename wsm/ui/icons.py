@@ -248,6 +248,12 @@ _ICONS: dict[str, str] = {
     "camera": '<path d="M4 8.4a1.8 1.8 0 0 1 1.8-1.8h2.4l1.6-2.2h4.4l1.6 2.2h2.4A1.8 1.8 0 0 1 20 8.4v9.4a1.8 1.8 0 0 1-1.8 1.8H5.8A1.8 1.8 0 0 1 4 17.8z"/><circle cx="12" cy="12.8" r="3.4"/>',
     "refresh": '<path d="M19.4 12a7.4 7.4 0 1 1-2.2-5.2"/><path d="M19.6 4.4v4.2h-4.2"/>',
     "copy": '<rect x="8.4" y="8.4" width="11.6" height="11.6" rx="2.2"/><path d="M15.6 8.4V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.6a2 2 0 0 0 2 2h2.4"/>',
+    "sliders": (
+        '<path d="M4 7h9"/><path d="M17.6 7H20"/><circle cx="15.4" cy="7" r="2.2"/>'
+        '<path d="M4 17h2.6"/><path d="M11.2 17H20"/><circle cx="8.9" cy="17" r="2.2"/>'
+    ),
+    "gauge": '<path d="M4.2 17.4a8.6 8.6 0 1 1 15.6 0"/><path d="M12 13.6l3.6-4.2"/><circle cx="12" cy="14.4" r="1.4"/>',
+    "battery": '<rect x="3" y="7.4" width="15.6" height="9.2" rx="2.2"/><path d="M21 10.6v2.8"/><path d="M6.2 10.4v3.2"/><path d="M9.4 10.4v3.2"/>',
 }
 
 #: Every available icon name (sorted).

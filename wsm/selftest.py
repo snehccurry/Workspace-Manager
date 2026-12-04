@@ -69,6 +69,13 @@ def _checks(ctx: Any, app: Any) -> list[tuple[str, Callable[[], object]]]:
         ctx.dock.apply_mode()
         grab(ctx.dock)
 
+    def panel() -> None:
+        ctx.panel.open()
+        for key in ("controls", "performance", "focus", "desktops"):
+            ctx.panel.show_tab(key, remember=False, animate=False)
+            grab(ctx.panel)
+        ctx.panel.dismiss()
+
     def onboarding() -> None:
         sheet = OnboardingSheet(ctx)
         ctx.window.show_sheet(sheet)
@@ -86,6 +93,7 @@ def _checks(ctx: Any, app: Any) -> list[tuple[str, Callable[[], object]]]:
     checks += [(f"page {key}", page(key)) for key in PAGE_KEYS]
     checks += [
         ("dock", dock),
+        ("quick panel", panel),
         ("macro deck", deck),
         ("switch HUD", lambda: (ctx.hud.show_desktop(1, "Code"), grab(ctx.hud))),
         ("onboarding", onboarding),

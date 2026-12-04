@@ -2,7 +2,7 @@
 
 The icon shows the number of the desktop you're on (an accent tile with the number), so you can
 tell where you are at a glance; it is drawn for the taskbar's own light/dark mode. Click it to
-open or hide the window. The menu switches desktops, toggles the dock, opens the macro deck,
+open or hide the window. The menu switches desktops, toggles the dock, opens the quick panel and the macro deck,
 launches workspaces and turns the global shortcuts off and on.
 """
 
@@ -174,6 +174,7 @@ class Tray(QObject):
         else:
             desk.add_action("Virtual desktops aren't available", enabled=False)
         m.add_action("Show the dock", lambda: s.update(dock_enabled=not s.dock_enabled), checkable=True, checked=s.dock_enabled)
+        m.add_action("Quick panel", ctx.events.toggle_panel.emit, icon="sliders")
         m.add_action("Macro deck", ctx.events.toggle_deck.emit, icon="grid")
         spaces = ctx.repo.workspaces()
         ws_menu = m.add_menu("Launch workspace", "layers")

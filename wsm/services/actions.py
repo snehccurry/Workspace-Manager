@@ -69,6 +69,8 @@ class ActionDispatcher:
                 ctx.events.summon_dock.emit(True)
             elif action == "deck":
                 ctx.events.toggle_deck.emit()
+            elif action == "panel":
+                ctx.events.toggle_panel.emit()
             elif (mid := macro_id_of(action)) is not None:
                 return self.run_macro(mid)
             else:

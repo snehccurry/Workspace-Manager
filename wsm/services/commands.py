@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 __all__ = ["DESKTOP_COMMANDS", "APP_COMMANDS", "desktop_command", "app_command", "desktop_list"]
 
 DESKTOP_COMMANDS = frozenset({"list", "current", "switch", "next", "prev", "back", "move-window", "pin", "new", "rename", "remove"})
-APP_COMMANDS = frozenset({"macro", "workspace", "dock", "deck", "show", "ping"})
+APP_COMMANDS = frozenset({"macro", "workspace", "dock", "deck", "panel", "show", "ping"})
 
 
 def desktop_list(desktops: DesktopService) -> list[dict[str, Any]]:
@@ -93,7 +93,7 @@ def desktop_command(
 
 
 def app_command(ctx: AppContext, payload: dict[str, Any]) -> dict[str, Any]:
-    """The running app's command handler (desktop commands plus macros, workspaces, dock)."""
+    """The running app's command handler (desktop commands plus macros, workspaces, dock, panel)."""
     cmd = str(payload.get("cmd", ""))
     if cmd in DESKTOP_COMMANDS:
         return desktop_command(ctx.desktops, payload, source="cli")
@@ -109,6 +109,9 @@ def app_command(ctx: AppContext, payload: dict[str, Any]) -> dict[str, Any]:
     if cmd == "deck":
         ctx.events.toggle_deck.emit()
         return {"ok": True, "message": "Toggled the macro deck"}
+    if cmd == "panel":
+        ctx.events.toggle_panel.emit()
+        return {"ok": True, "message": "Toggled the quick panel"}
     if cmd == "macro":
         name = str(payload.get("name", "")).strip().lower()
         macro = next((m for m in ctx.repo.macros() if m.name.strip().lower() == name), None)

@@ -1,9 +1,10 @@
-"""OverlayWindow: the shared base of the dock, the macro deck and the switch HUD.
+"""OverlayWindow: the shared base of the dock, the macro deck, the quick panel and the switch HUD.
 
 A frameless, always-on-top tool window that never takes keyboard focus (so a macro that presses
 keys still reaches the window you were using), draws a rounded card with a soft shadow, fades in
 and out (when animations are on) and pins itself to every virtual desktop so it follows you when
-you switch.
+you switch. ``focusable=True`` (the quick panel) lets it take the keyboard so its controls can be
+used with Tab, the arrow keys and Esc.
 """
 
 from __future__ import annotations
@@ -46,17 +47,14 @@ class OverlayWindow(QWidget):
 
     radius = 14.0
 
-    def __init__(self, *, pin: Callable[[int], Any] | None = None, padding: int = 8) -> None:
-        super().__init__(
-            None,
-            Qt.WindowType.Tool
-            | Qt.WindowType.FramelessWindowHint
-            | Qt.WindowType.WindowStaysOnTopHint
-            | Qt.WindowType.WindowDoesNotAcceptFocus
-            | Qt.WindowType.NoDropShadowWindowHint,
-        )
+    def __init__(self, *, pin: Callable[[int], Any] | None = None, padding: int = 8, focusable: bool = False) -> None:
+        flags = Qt.WindowType.Tool | Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.NoDropShadowWindowHint
+        if not focusable:
+            flags |= Qt.WindowType.WindowDoesNotAcceptFocus
+        super().__init__(None, flags)
+        self.focusable = focusable
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
-        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
+        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, not focusable)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self._pin = pin
         self._pinned_hwnd: int | None = None
@@ -104,7 +102,7 @@ class OverlayWindow(QWidget):
 
     # ------------------------------------------------------------------ show / hide
     def present(self) -> None:
-        """Show without activating; fade in."""
+        """Show (without activating unless focusable); fade in."""
         self._closing = False
         animations.stop_animations(self)
         if animations.motion_enabled() and not self.isVisible():
