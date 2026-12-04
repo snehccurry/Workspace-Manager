@@ -49,7 +49,7 @@ Workspace Manager 2.0 is a complete rebuild of the original Tkinter dock. See
 
 ## Screenshots
 
-Framed mockups of the real app, rendered from the screenshots in [`docs/screenshots/`](docs/screenshots) (demo data on fake desktops).
+Framed mockups of the real app, rendered from the screenshots in [`docs/screenshots/`](docs/screenshots) (sample data on simulated desktops).
 
 <img src="docs/mockups/01-hero.webp" width="900" alt="Workspace Manager on a laptop: the dock with four named desktops above the Desktops page, and the macro deck floating beside it">
 
@@ -500,8 +500,8 @@ python -m pytest -q                          # 283 tests, offscreen, on an in-me
 ruff check wsm tools tests
 python -m wsm --self-test                    # headless check of every page and overlay
 python tools/seed_demo.py --data-dir %TEMP%\wsm-demo
-$env:WSM_DATA_DIR="$env:TEMP\wsm-demo"; $env:WSM_BACKEND="fake"; python -m wsm   # demo on fake desktops
-python tools/screenshots.py                  # re-render docs/screenshots (offscreen, demo data)
+$env:WSM_DATA_DIR="$env:TEMP\wsm-demo"; $env:WSM_BACKEND="fake"; python -m wsm   # sample data on simulated desktops
+python tools/screenshots.py                  # re-render docs/screenshots (offscreen, sample data)
 cd tools/mockups; npm install; node generate.mjs   # framed mockups -> docs/mockups (uses installed Chrome)
 ```
 
