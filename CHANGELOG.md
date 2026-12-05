@@ -4,7 +4,7 @@ All notable changes to Workspace Manager. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
-## [2.0.0] — unreleased
+## [2.0.0] — 2026-12-05
 
 A complete rebuild. The Tkinter dock of 1.x is replaced by a PySide6 app with a layered package
 (`wsm/`), a local SQLite store, a test suite and a Windows build.
