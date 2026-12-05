@@ -12,8 +12,6 @@ OBS scene switching, a command line and private, local insights.</p>
 <p>
 <a href="https://github.com/snehccurry/Workspace-Manager/actions/workflows/ci.yml"><img src="https://github.com/snehccurry/Workspace-Manager/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1E9BD7" alt="MIT License"></a>
-<img src="https://img.shields.io/badge/python-3.10%2B-1E9BD7" alt="Python 3.10+">
-<img src="https://img.shields.io/badge/platform-Windows%2011-1E9BD7" alt="Windows 11">
 </p>
 
 <p>
@@ -25,9 +23,17 @@ OBS scene switching, a command line and private, local insights.</p>
 <a href="CHANGELOG.md">Changelog</a>
 </p>
 
-<img src="docs/screenshots/hero-dark.png" width="900" alt="Workspace Manager in dark mode: the floating dock at the top of the screen with four named desktops (Code, Browser, Chat, Music) above the main window's Desktops page, which lists each desktop with today's time, its OBS scene and its Ctrl+Alt shortcut">
+<img src="docs/mockups/01-hero.webp" width="900" alt="Workspace Manager on a laptop: the dock with four named desktops above the Desktops page, and the macro deck floating beside it">
 
 </div>
+
+## What you get
+
+- **A desktop for each kind of work.** Code, Browser, Chat and Music each live on their own named desktop, and a small dock shows them all by name.
+- **Any desktop in one key.** Ctrl+Alt+1…9 from any app, a mouse button that brings the dock to your pointer, or `wsm switch music` in a terminal.
+- **Your setup back in one click.** A workspace opens your apps, sites and folders on the right desktops.
+- **Repeated chores on one key.** A Stream Deck–style macro deck switches the desktop, changes the OBS scene and presses a shortcut in one go.
+- **A private picture of your day.** Where your time goes and how you switch, as a weekly heatmap, kept on your computer.
 
 ## Why Workspace Manager
 
@@ -50,8 +56,6 @@ Workspace Manager 2.0 is a complete rebuild of the original Tkinter dock. See
 ## Screenshots
 
 Framed mockups of the real app, rendered from the screenshots in [`docs/screenshots/`](docs/screenshots) (sample data on simulated desktops).
-
-<img src="docs/mockups/01-hero.webp" width="900" alt="Workspace Manager on a laptop: the dock with four named desktops above the Desktops page, and the macro deck floating beside it">
 
 <p>
 <img src="docs/mockups/02-dock-and-desktops.webp" width="49%" alt="The dock floating above the Desktops page in light mode, with each desktop's time today and its Ctrl+Alt shortcut">
@@ -518,6 +522,8 @@ pieces fit together.
 - [Inter](https://rsms.me/inter/) by Rasmus Andersson, bundled under the SIL Open Font License
   (`wsm/assets/fonts/OFL.txt`).
 - The UI kit comes from its sibling project, [Madhura](https://github.com/snehccurry/Madhura).
+
+Built by Abhay Gaur ([snehccurry](https://github.com/snehccurry)), founder of [Longai Industries](https://longai-industries.pages.dev/).
 
 ## License
 
