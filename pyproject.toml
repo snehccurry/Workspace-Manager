@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "workspace-manager"
+version = "2.0.0"
+description = "Your Windows 11 virtual desktops, one click or one key away: a dock, global shortcuts, a macro deck and local insights."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Федор Глеб | Abhay/Abhi Gaur" }]
+keywords = ["virtual desktops", "windows 11", "workspaces", "hotkeys", "macro", "stream deck", "obs", "productivity"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Win32 (MS Windows)",
+    "Intended Audience :: End Users/Desktop",
+    "Natural Language :: English",
+    "Operating System :: Microsoft :: Windows :: Windows 10",
+    "Operating System :: Microsoft :: Windows :: Windows 11",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Desktop Environment",
+    "Topic :: Utilities",
+]
+dependencies = ["PySide6-Essentials>=6.8,<6.10"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "pytest-qt>=4.2", "ruff>=0.6", "pyinstaller>=6.10"]
+
+[project.urls]
+Homepage = "https://github.com/snehccurry/Workspace-Manager"
+Source = "https://github.com/snehccurry/Workspace-Manager"
+Issues = "https://github.com/snehccurry/Workspace-Manager/issues"
+Releases = "https://github.com/snehccurry/Workspace-Manager/releases"
+Changelog = "https://github.com/snehccurry/Workspace-Manager/blob/main/CHANGELOG.md"
+
+[project.scripts]
+wsm = "wsm.cli:main"
+
+[project.gui-scripts]
+workspace-manager = "wsm.app:main"
+
+[tool.setuptools.packages.find]
+include = ["wsm*"]
+
+[tool.setuptools.package-data]
+wsm = ["assets/*", "assets/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+qt_api = "pyside6"
+
+[tool.ruff]
+line-length = 140
+target-version = "py310"
+extend-exclude = ["build", "dist"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I", "UP"]
+ignore = ["E501", "B008", "B010", "B905"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["wsm", "tools", "conftest"]

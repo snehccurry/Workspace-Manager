@@ -1,0 +1,12 @@
+{
+  "name": "workspace-manager-mockups",
+  "private": true,
+  "type": "module",
+  "description": "Framed README mockups made from docs/screenshots (see generate.mjs).",
+  "scripts": {
+    "mockups": "node generate.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^24.43.1"
+  }
+}

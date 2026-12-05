@@ -1,0 +1,159 @@
+# Lint on Linux; tests on Windows (the app drives Windows virtual desktops, so its platform layer,
+# DPAPI secrets and the Win32 helpers are exercised where they belong), with Qt's offscreen
+# platform so nothing is drawn on screen. The tests never touch real desktops: they run on an
+# in-memory backend (WSM_BACKEND=fake) — see tests/conftest.py.
+#
+# Every run builds the PyInstaller bundle and checks it with `Workspace Manager.exe --self-test`
+# (a headless run of every page and overlay, wsm/selftest.py) and `wsm.exe list` on the fake
+# backend. Pushes to main, v* tags and manual runs upload the zipped build; v* tags publish a
+# GitHub release with it.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PYTHONUNBUFFERED: "1"
+  QT_QPA_PLATFORM: offscreen
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install "ruff>=0.6"
+      - run: ruff check wsm tools tests
+
+  test:
+    name: Tests (Windows, Python ${{ matrix.python-version }})
+    runs-on: windows-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Run the test suite
+        run: python -m pytest -q
+
+      - name: Self-test
+        run: python -m wsm --self-test
+
+  build:
+    name: Windows build
+    needs: test
+    runs-on: windows-latest
+    timeout-minutes: 30
+    outputs:
+      artifact: ${{ steps.package.outputs.artifact }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Build with PyInstaller
+        run: pyinstaller --noconfirm --log-level WARN wsm.spec
+
+      # "Workspace Manager.exe" is a windowed program: Start-Process -Wait waits for it and
+      # reports its exit code; the report lists every check.
+      - name: Self-test the build
+        shell: pwsh
+        run: |
+          $report = Join-Path $env:RUNNER_TEMP "self-test.txt"
+          $proc = Start-Process -FilePath "dist\WorkspaceManager\Workspace Manager.exe" -ArgumentList "--self-test", "`"$report`"" -Wait -PassThru
+          if (Test-Path $report) { Get-Content $report }
+          if ($proc.ExitCode -ne 0) { throw "Workspace Manager.exe --self-test failed (exit code $($proc.ExitCode))" }
+
+      - name: Smoke-test the command line
+        shell: pwsh
+        env:
+          WSM_BACKEND: fake
+          WSM_NO_SINGLE_INSTANCE: "1"
+        run: |
+          $env:WSM_DATA_DIR = Join-Path $env:RUNNER_TEMP "wsm-cli"
+          dist\WorkspaceManager\wsm.exe --version
+          dist\WorkspaceManager\wsm.exe list
+          dist\WorkspaceManager\wsm.exe switch 2
+          if ($LASTEXITCODE -ne 0) { throw "wsm.exe switch failed" }
+          dist\WorkspaceManager\wsm.exe stats
+
+      - name: Package
+        id: package
+        shell: pwsh
+        run: |
+          $version = python -c "import wsm; print(wsm.__version__)"
+          if ($env:GITHUB_REF -like "refs/tags/v*" -and $env:GITHUB_REF_NAME -ne "v$version") {
+            throw "Tag $env:GITHUB_REF_NAME does not match wsm.__version__ ($version)"
+          }
+          $info = (Get-Item "dist\WorkspaceManager\Workspace Manager.exe").VersionInfo
+          $info | Format-List FileDescription, ProductName, FileVersion, ProductVersion, LegalCopyright
+          if ($info.ProductName -ne "Workspace Manager" -or $info.ProductVersion -ne $version) {
+            throw "Unexpected version resource on Workspace Manager.exe"
+          }
+          $name = "WorkspaceManager-$version-windows-x64"
+          python -c "import shutil, sys; print(shutil.make_archive(sys.argv[1], 'zip', 'dist', 'WorkspaceManager'))" $name
+          "artifact=$name" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          name: ${{ steps.package.outputs.artifact }}
+          path: ${{ steps.package.outputs.artifact }}.zip
+          if-no-files-found: error
+          compression-level: 0  # already a zip
+
+  release:
+    name: GitHub release
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.artifact }}
+          path: release
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: release/*.zip
+          fail_on_unmatched_files: true
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
